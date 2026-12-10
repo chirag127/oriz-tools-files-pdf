@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PDF_TOOLS } from '../lib/tools';
+---
+
+<BaseLayout title="Page not found" description="This page does not exist. Pick one of the free PDF tools instead." noindex>
+  <h1 class="text-3xl font-bold">Page not found</h1>
+  <p class="mt-2 text-muted-foreground">This page does not exist. Try one of these tools:</p>
+  <ul class="mt-6 grid gap-2">
+    {PDF_TOOLS.map((tool) => <li><a class="font-medium hover:underline" href={tool.href}>{tool.name}</a></li>)}
+  </ul>
+</BaseLayout>

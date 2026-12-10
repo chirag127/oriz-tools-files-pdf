@@ -1,0 +1,349 @@
+// Site metadata, tool catalogue, HowTo steps, and FAQs for all 5 PDF tools.
+
+export interface NavItem {
+  readonly label: string;
+  readonly href: string;
+}
+
+export interface HowToStep {
+  readonly title: string;
+  readonly text: string;
+}
+
+export interface FaqItem {
+  readonly question: string;
+  readonly answer: string;
+}
+
+export interface PdfToolDef {
+  readonly slug: 'merge' | 'split' | 'compress' | 'pdf-to-images' | 'images-to-pdf';
+  readonly name: string;
+  readonly shortName: string;
+  readonly tagline: string;
+  readonly description: string;
+  readonly href: string;
+  readonly icon: 'layers' | 'scissors' | 'minimize' | 'image' | 'file-plus';
+  readonly badge: string;
+  readonly howToTitle: string;
+  readonly steps: readonly HowToStep[];
+  readonly faqs: readonly FaqItem[];
+}
+
+export const SITE = {
+  name: 'Oriz PDF',
+  brand: 'Oriz',
+  url: 'https://oriz.in',
+  basePath: '/pdf',
+  locale: 'en_IN',
+  tagline: 'Free browser-only PDF tools. Files never leave your device.',
+  defaultOgImage: '/pdf/og-default.png',
+} as const;
+
+export const PDF_TOOLS: readonly PdfToolDef[] = [
+  {
+    slug: 'merge',
+    name: 'Merge PDF',
+    shortName: 'Merge',
+    tagline: 'Combine multiple PDF files into one document in any order.',
+    description:
+      'Merge two or more PDF files into a single PDF directly in your browser. Reorder files, check page counts, and download immediately with zero server uploads.',
+    href: '/pdf/merge/',
+    icon: 'layers',
+    badge: 'Client-side',
+    howToTitle: 'How to merge PDF files in your browser',
+    steps: [
+      {
+        title: 'Add your PDF files',
+        text: 'Select two or more PDF documents using the file picker or drag and drop them into the upload area. You can add files in multiple batches.',
+      },
+      {
+        title: 'Arrange the file order',
+        text: 'Use the Move up and Move down buttons to place documents in the exact sequence you want, or remove any file you added by mistake.',
+      },
+      {
+        title: 'Set the file name and merge',
+        text: 'Optionally customize the output file name, then select Merge PDFs. Your browser combines every page locally and starts the download.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Are my PDF files uploaded to a server when merging?',
+        answer:
+          'No. All reading, page copying, and PDF generation run inside your browser tab using JavaScript. Your documents never leave your device.',
+      },
+      {
+        question: 'Is there a file count or page limit?',
+        answer:
+          'There is no artificial server cap. Practical limits depend only on your device memory; most browsers handle dozens of PDFs totaling tens of megabytes smoothly.',
+      },
+      {
+        question: 'Does merging keep text searchable and links intact?',
+        answer:
+          'Yes. Pages are copied directly at the PDF object level rather than rasterized, so selectable text, vector graphics, and page sizes are preserved.',
+      },
+      {
+        question: 'What if one of my PDFs is password protected?',
+        answer:
+          'Encrypted PDFs cannot be merged until the password is removed. Unlock the file in your PDF viewer first, then add the unlocked copy here.',
+      },
+    ],
+  },
+  {
+    slug: 'split',
+    name: 'Split PDF',
+    shortName: 'Split',
+    tagline: 'Extract page ranges, split every page, or divide into equal chunks.',
+    description:
+      'Split a PDF into separate documents by custom page ranges, single pages, or fixed page chunks. Download individual PDFs or grab everything in one ZIP file.',
+    href: '/pdf/split/',
+    icon: 'scissors',
+    badge: 'ZIP supported',
+    howToTitle: 'How to split a PDF into separate files',
+    steps: [
+      {
+        title: 'Choose a PDF document',
+        text: 'Pick or drop a PDF file. The tool reads its total page count immediately in your browser without uploading anything.',
+      },
+      {
+        title: 'Pick a split mode',
+        text: 'Choose Custom ranges (for example 1-3, 5, 8-), Every page (one file per page), or Every N pages to divide the file into equal sections.',
+      },
+      {
+        title: 'Download individual files or a ZIP archive',
+        text: 'Select Split PDF to generate the files locally, then download any part on its own or save all parts together in one ZIP download.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'How do custom page ranges work?',
+        answer:
+          'Separate output files with commas. For example, "1-3, 5, 8-" produces three PDFs: pages 1 to 3, page 5 alone, and page 8 through the final page.',
+      },
+      {
+        question: 'Can I download all split PDFs at once?',
+        answer:
+          'Yes. When splitting creates two or more files, a Download all as ZIP button bundles every split PDF locally in your browser.',
+      },
+      {
+        question: 'Does splitting lower image or text quality?',
+        answer:
+          'No. Pages are copied losslessly from the source document, keeping the original fonts, vector drawings, and embedded images unchanged.',
+      },
+      {
+        question: 'Does Split PDF work offline?',
+        answer:
+          'Yes. Once you visit Oriz PDF, the Progressive Web App caches the page and core scripts so you can split files even without an internet connection.',
+      },
+    ],
+  },
+  {
+    slug: 'compress',
+    name: 'Compress PDF',
+    shortName: 'Compress',
+    tagline: 'Shrink PDF size with lossless cleanup or strong image re-compression.',
+    description:
+      'Reduce PDF file size directly in your browser. Choose lossless object-stream optimization to keep crisp text, or strong compression for heavy scanned PDFs.',
+    href: '/pdf/compress/',
+    icon: 'minimize',
+    badge: '2 modes',
+    howToTitle: 'How to compress a PDF without uploading it',
+    steps: [
+      {
+        title: 'Select the PDF you want to shrink',
+        text: 'Drop or choose a PDF document. Its original file size and page count are read locally in your browser.',
+      },
+      {
+        title: 'Choose lossless or strong compression',
+        text: 'Use Lossless optimize to rewrite object streams and strip metadata while keeping text selectable. Use Strong (scanned PDFs) to re-encode pages as compact JPEG images.',
+      },
+      {
+        title: 'Compare sizes and download',
+        text: 'Run Compress PDF to see the exact before and after size and percentage saved, then save the compressed file to your device.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'When should I use Lossless vs Strong compression?',
+        answer:
+          'Use Lossless optimize for text-heavy PDFs, forms, and invoices where you want searchable text and crisp vectors. Use Strong compression for large scanned PDFs or photo decks where embedded images dominate the file size.',
+      },
+      {
+        question: 'Why did Lossless mode only save a small percentage on my scan?',
+        answer:
+          'Scanned PDFs are mostly already-compressed page images, so lossless structural cleanup cannot shrink them much. Switch to Strong compression and adjust the quality preset for major size reductions.',
+      },
+      {
+        question: 'Does removing metadata break my document?',
+        answer:
+          'No. Stripping metadata only clears optional fields like Title, Author, Subject, Keywords, and Creator while leaving visible page content untouched.',
+      },
+      {
+        question: 'What if the compressed file is larger than the original?',
+        answer:
+          'Already-optimized PDFs can occasionally grow slightly when rewritten. The result card always shows the exact byte difference so you never save a larger file by accident.',
+      },
+    ],
+  },
+  {
+    slug: 'pdf-to-images',
+    name: 'PDF to Images',
+    shortName: 'PDF to Images',
+    tagline: 'Render PDF pages to PNG, JPEG, or WebP images at up to 2x scale.',
+    description:
+      'Convert every page or selected ranges of a PDF into high-resolution PNG, JPEG, or WebP images in your browser. Preview thumbnails and download individually or as a ZIP.',
+    href: '/pdf/pdf-to-images/',
+    icon: 'image',
+    badge: 'PNG / JPG / WebP',
+    howToTitle: 'How to convert a PDF to images',
+    steps: [
+      {
+        title: 'Open your PDF file',
+        text: 'Select or drag a PDF into the tool. The page count is detected automatically on your device.',
+      },
+      {
+        title: 'Pick image format, scale, and pages',
+        text: 'Choose PNG for sharp diagrams and text, or JPEG and WebP for smaller photo files. Pick 1x, 1.5x, or 2x scale and optionally enter specific pages such as 1-3, 5.',
+      },
+      {
+        title: 'Render and save images',
+        text: 'Select Convert to images. Preview every rendered page, download single images, or grab the whole set in one ZIP archive.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Which format should I choose: PNG, JPEG, or WebP?',
+        answer:
+          'Pick PNG for screenshots, charts, slides, and sharp text. Pick JPEG for maximum compatibility with smaller file sizes, or WebP for the smallest modern web images.',
+      },
+      {
+        question: 'What resolution does 2x scale produce?',
+        answer:
+          'Standard PDF points render at 72 DPI at 1x scale. Choosing 1.5x renders at 108 DPI for clean screen reading, and 2x renders at 144 DPI for sharp zoom and sharing.',
+      },
+      {
+        question: 'Can I convert only specific pages instead of the whole PDF?',
+        answer:
+          'Yes. Enter ranges like "1, 4-6" in the Pages to convert field, or leave it blank to render every page.',
+      },
+      {
+        question: 'Does PDF to Images send pages to an external renderer?',
+        answer:
+          'No. Pages are drawn onto an HTML canvas in your own browser using Mozilla PDF.js (Apache-2.0).',
+      },
+    ],
+  },
+  {
+    slug: 'images-to-pdf',
+    name: 'Images to PDF',
+    shortName: 'Images to PDF',
+    tagline: 'Turn JPG, PNG, and WebP photos or scans into one clean PDF.',
+    description:
+      'Convert JPG, PNG, and WebP images into a single PDF document right in your browser. Reorder images, pick A4, Letter, or Fit-to-Image sizing, and set page margins.',
+    href: '/pdf/images-to-pdf/',
+    icon: 'file-plus',
+    badge: 'A4 / Letter / Fit',
+    howToTitle: 'How to turn images into a single PDF',
+    steps: [
+      {
+        title: 'Add your photos or scans',
+        text: 'Select or drop one or more JPEG, PNG, or WebP images. Thumbnails appear immediately so you can check each image.',
+      },
+      {
+        title: 'Order images and choose page layout',
+        text: 'Move images up or down into the order you want, then pick A4 Portrait, A4 Landscape, US Letter, or Fit to image along with your preferred margin.',
+      },
+      {
+        title: 'Build and download the PDF',
+        text: 'Optionally enter a custom file name, select Create PDF, and save the finished document straight from your browser.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Which image formats are supported?',
+        answer:
+          'JPEG and PNG files are embedded directly without re-encoding. WebP and other browser-readable images are converted cleanly to PNG in memory before embedding.',
+      },
+      {
+        question: 'What is the difference between A4 and Fit to image?',
+        answer:
+          'A4 and US Letter place every image centered on a uniform print page with your chosen margin. Fit to image sizes each PDF page to match the exact dimensions of its image with no extra border.',
+      },
+      {
+        question: 'Will my photos lose quality?',
+        answer:
+          'Original JPEG and PNG bytes are embedded directly into the PDF without recompression, preserving the quality of your source files.',
+      },
+      {
+        question: 'Are my photos stored anywhere online?',
+        answer:
+          'Never. Images stay in your browser tab memory and are cleared as soon as you reset the list or close the tab.',
+      },
+    ],
+  },
+];
+
+export function getPdfTool(slug: PdfToolDef['slug']): PdfToolDef {
+  const found = PDF_TOOLS.find((tool) => tool.slug === slug);
+  if (!found) {
+    throw new Error(`Unknown PDF tool: ${slug}`);
+  }
+  return found;
+}
+
+export function getRelatedTools(slug: PdfToolDef['slug']): readonly PdfToolDef[] {
+  return PDF_TOOLS.filter((tool) => tool.slug !== slug);
+}
+
+export function buildHowToJsonLd(tool: PdfToolDef, pageUrl: string): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: tool.howToTitle,
+    description: tool.description,
+    url: pageUrl,
+    tool: [
+      {
+        '@type': 'HowToTool',
+        name: `${tool.name} by ${SITE.brand}`,
+      },
+    ],
+    step: tool.steps.map((step, index) => ({
+      '@type': 'HowToStep',
+      position: index + 1,
+      name: step.title,
+      text: step.text,
+    })),
+  };
+}
+
+export function buildFaqJsonLd(faqs: readonly FaqItem[]): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  };
+}
+
+export function buildSoftwareJsonLd(tool: PdfToolDef, pageUrl: string): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: `${tool.name} — ${SITE.name}`,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any (Web Browser)',
+    url: pageUrl,
+    description: tool.description,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+  };
+}

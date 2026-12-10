@@ -1,0 +1,34 @@
+# oriz-pdf
+
+Free browser-only PDF tools at `oriz.in/pdf/`. Astro static site with React islands and
+shadcn/ui (default look). Files never leave the device.
+
+## Commands
+
+| Job | Command | Healthy output |
+| --- | --- | --- |
+| Install | `npm ci` | `added N packages` |
+| Build | `npm run build` | `dist-worker OK: 74/18000 files, 0 oversized, 0 .map leaks` |
+| Typecheck | `npm run typecheck` | `0 errors, 0 warnings, 0 hints` |
+| Lint | `npm run lint` | `Checked 23 files ... No fixes applied.` |
+| Unit tests | `npm test` | `Tests 23 passed (23)` |
+| E2E tests | `npm run test:e2e` (after build) | `6 passed` |
+| Speed budget | `npm run check:budget` (after build) | `Budget OK (limit 100 KB gzip per page)` |
+| Deploy preview | `npm run deploy` | `https://oriz-pdf.<subdomain>.workers.dev` |
+
+## Layout
+
+- `src/lib/`: pure processing (`pdf-ops.ts`, `pdf-utils.ts`, `options.ts`, `image-utils.ts`),
+  browser-only helpers (`browser.ts`), tool catalogue with how-to steps and FAQs (`tools.ts`),
+  consent loaders (`consent.ts`).
+- `src/components/tools/`: one React island per tool. `src/components/ui/`: shadcn components (not linted).
+- `src/pages/<tool>/index.astro`: each page = tool, how-to, FAQ, related tools, HowTo/FAQ JSON-LD.
+- `scripts/`: pdf.js asset copy, postbuild layout for the Worker, budget check, icon generator.
+- `tests/unit/`: Vitest on processing functions. `tests/e2e/`: one Playwright test per tool plus axe.
+
+## Rules
+
+- Heavy libraries (pdf-lib, pdf.js, fflate) load only via `import()`; keep each page under 100 KB gzip JS.
+- Only permissive licenses (MIT, Apache-2.0, BSD, ISC, MPL). No AGPL or GPL code.
+- Deploy to workers.dev only. Do not add routes on oriz.in until the owner switches the domain.
+- Knowledge notes: `okf/index.md`.

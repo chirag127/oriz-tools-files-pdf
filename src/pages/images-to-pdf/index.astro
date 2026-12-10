@@ -1,0 +1,11 @@
+---
+import ImagesToPdfTool from '../../components/tools/ImagesToPdfTool';
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import { getPdfTool } from '../../lib/tools';
+
+const tool = getPdfTool('images-to-pdf');
+---
+
+<ToolLayout tool={tool}>
+  <ImagesToPdfTool client:load />
+</ToolLayout>

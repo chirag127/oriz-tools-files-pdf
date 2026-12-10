@@ -1,8 +1,15 @@
-import { defineConfig } from 'vitest/config'
+import { resolve } from 'node:path';
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  test: {
-    environment: 'happy-dom',
-    include: ['src/**/*.test.ts'],
+  resolve: {
+    alias: {
+      '@': resolve(process.cwd(), 'src'),
+    },
   },
-})
+  test: {
+    include: ['src/**/*.test.ts', 'tests/unit/**/*.test.ts'],
+    exclude: ['tests/e2e/**', 'node_modules/**', 'dist/**', 'dist-worker/**'],
+    environment: 'node',
+  },
+});

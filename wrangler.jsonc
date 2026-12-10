@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "oriz-pdf",
+  "compatibility_date": "2026-12-09",
+  "assets": {
+    "directory": "./dist-worker",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  // Preview on workers.dev only; custom route oriz.in/pdf/* attaches after review.
+  "workers_dev": true
+}

@@ -1,0 +1,11 @@
+---
+import SplitTool from '../../components/tools/SplitTool';
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import { getPdfTool } from '../../lib/tools';
+
+const tool = getPdfTool('split');
+---
+
+<ToolLayout tool={tool}>
+  <SplitTool client:load />
+</ToolLayout>

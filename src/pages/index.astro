@@ -1,51 +1,125 @@
 ---
-import Base from '../layouts/Base.astro'
-import Workbench from '../components/Workbench.tsx'
-import '../styles/workbench.css'
+import { FileImageIcon, FilePlusIcon, LayersIcon, Minimize2Icon, ScissorsIcon, ShieldCheckIcon, WifiOffIcon, ZapIcon } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { buildFaqJsonLd, PDF_TOOLS, SITE } from '../lib/tools';
 
-const specs = [
-  { n: '7', l: 'operations' },
-  { n: '0', l: 'uploads' },
-  { n: '0', l: 'signups' },
-  { n: '∞', l: 'files/day' },
-]
-const features = [
-  { h: 'Merge + reorder', p: 'Drag pages across files into one draft on the assembly strip.' },
-  { h: 'Split', p: 'One PDF per N pages, downloaded as a batch.' },
-  { h: 'Rotate', p: 'Per-page rotate right on the card, baked into the output.' },
-  { h: 'Extract pages', p: 'Delete or keep any pages; the strip is your selection.' },
-  { h: 'Extract text', p: 'Text per page + optional AI summary + filename hint.' },
-  { h: 'Extract images', p: 'Pull embedded raster images out as PNG.' },
-  { h: 'Images → PDF', p: 'Drop PNG/JPG, get a page-per-image PDF.' },
-]
+const icons = {
+  layers: LayersIcon,
+  scissors: ScissorsIcon,
+  minimize: Minimize2Icon,
+  image: FileImageIcon,
+  'file-plus': FilePlusIcon,
+} as const;
+
+const faqs = [
+  {
+    question: 'Are these PDF tools really free?',
+    answer: 'Yes. Every tool is free with no sign-up, no watermark and no daily limit.',
+  },
+  {
+    question: 'Do my files get uploaded?',
+    answer:
+      'No. Every tool runs inside your browser with JavaScript and WebAssembly. Your PDFs and images never leave your device.',
+  },
+  {
+    question: 'Can I use the tools offline?',
+    answer:
+      'Yes. Oriz PDF is an installable web app. After your first visit, the pages work without an internet connection.',
+  },
+];
+
+const site = Astro.site ?? new URL(SITE.url);
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Oriz PDF tools',
+    itemListElement: PDF_TOOLS.map((tool, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: tool.name,
+      url: new URL(tool.href, site).href,
+    })),
+  },
+  buildFaqJsonLd(faqs),
+];
+const breadcrumbs = [
+  { label: 'Oriz', href: '/' },
+  { label: 'PDF tools', href: '/pdf/' },
+];
 ---
 
-<Base>
-  <section class="hero">
-    <span class="hero__badge">blueprint · drafting table</span>
-    <h1>Free PDF toolkit. <em>All in your browser.</em></h1>
-    <p class="hero__lead">
-      Merge, split, rotate, reorder, and extract pages, text, or images — plus images→PDF.
-      Every operation runs client-side: no upload, no signup, unlimited files.
+<BaseLayout
+  title="Free PDF tools that run in your browser"
+  description="Merge, split, compress and convert PDF files for free. Every tool runs in your browser, so your files never leave your device. No sign-up, no watermark."
+  jsonLd={jsonLd}
+  breadcrumbs={breadcrumbs}
+>
+  <section class="space-y-4 py-6 text-center">
+    <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">Free PDF tools, right in your browser</h1>
+    <p class="mx-auto max-w-2xl text-lg text-muted-foreground">
+      Merge, split, compress and convert PDFs without uploading them anywhere. No sign-up, no watermark, no limits.
     </p>
-    <div class="hero__specs">
-      {specs.map((s) => (
-        <div class="hero__spec"><b>{s.n}</b><span>{s.l}</span></div>
-      ))}
-    </div>
   </section>
 
-  <Workbench client:load />
+  <section aria-labelledby="tools-heading" class="mt-6">
+    <h2 id="tools-heading" class="sr-only">All PDF tools</h2>
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        PDF_TOOLS.map((tool) => {
+          const Icon = icons[tool.icon];
+          return (
+            <li>
+              <a href={tool.href} class="flex h-full flex-col gap-3 rounded-xl border bg-card p-5 shadow-xs transition-colors hover:bg-muted">
+                <span class="flex items-center justify-between">
+                  <span class="grid size-10 place-items-center rounded-lg bg-muted">
+                    <Icon className="size-5" aria-hidden="true" />
+                  </span>
+                  <Badge variant="secondary">{tool.badge}</Badge>
+                </span>
+                <span class="text-lg font-semibold">{tool.name}</span>
+                <span class="text-sm text-muted-foreground">{tool.tagline}</span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
 
-  <section class="features" aria-label="What you can do">
-    <h2 class="features__title tick">Operations</h2>
-    <div class="features__grid">
-      {features.map((f) => (
-        <article class="feature panel">
-          <h3>{f.h}</h3>
-          <p>{f.p}</p>
-        </article>
-      ))}
+  <section aria-labelledby="why-heading" class="mt-16 space-y-6">
+    <h2 id="why-heading" class="text-2xl font-semibold">Why Oriz PDF</h2>
+    <ul class="grid gap-4 sm:grid-cols-3">
+      <li class="rounded-lg border p-4">
+        <ShieldCheckIcon className="size-5" aria-hidden="true" />
+        <h3 class="mt-2 font-semibold">Private by design</h3>
+        <p class="mt-1 text-sm text-muted-foreground">Files are processed on your device. There is no server to upload to.</p>
+      </li>
+      <li class="rounded-lg border p-4">
+        <ZapIcon className="size-5" aria-hidden="true" />
+        <h3 class="mt-2 font-semibold">Fast</h3>
+        <p class="mt-1 text-sm text-muted-foreground">No upload and no queue. The heavy PDF engine loads only when you use a tool.</p>
+      </li>
+      <li class="rounded-lg border p-4">
+        <WifiOffIcon className="size-5" aria-hidden="true" />
+        <h3 class="mt-2 font-semibold">Works offline</h3>
+        <p class="mt-1 text-sm text-muted-foreground">Install it as an app. Pages you have opened keep working without a connection.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="faq-heading" class="mt-16 space-y-4">
+    <h2 id="faq-heading" class="text-2xl font-semibold">Frequently asked questions</h2>
+    <div class="divide-y rounded-lg border">
+      {
+        faqs.map((faq) => (
+          <details class="p-4">
+            <summary class="cursor-pointer font-medium">{faq.question}</summary>
+            <p class="mt-3 text-sm text-muted-foreground">{faq.answer}</p>
+          </details>
+        ))
+      }
     </div>
   </section>
-</Base>
+</BaseLayout>

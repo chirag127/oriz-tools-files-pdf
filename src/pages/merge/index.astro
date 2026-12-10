@@ -1,0 +1,11 @@
+---
+import MergeTool from '../../components/tools/MergeTool';
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import { getPdfTool } from '../../lib/tools';
+
+const tool = getPdfTool('merge');
+---
+
+<ToolLayout tool={tool}>
+  <MergeTool client:load />
+</ToolLayout>

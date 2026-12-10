@@ -1,0 +1,66 @@
+---
+// Consent card fixed to the bottom of the screen (no modal). Rendered only when a consent-gated
+// service (GA4, Clarity, PostHog) is configured. Global Privacy Control counts as "reject".
+import { buttonVariants } from '@/components/ui/button';
+
+const hasGated = Boolean(
+  import.meta.env.PUBLIC_GA_ID || import.meta.env.PUBLIC_CLARITY_ID || import.meta.env.PUBLIC_POSTHOG_KEY,
+);
+---
+
+{
+  hasGated && (
+    <section
+      id="consent-banner"
+      hidden
+      aria-labelledby="consent-title"
+      class="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-xl rounded-xl border bg-card p-4 text-card-foreground shadow-lg"
+    >
+      <h2 id="consent-title" class="font-semibold">
+        Your privacy choices
+      </h2>
+      <p class="mt-1 text-sm text-muted-foreground">
+        Cookieless Cloudflare Web Analytics is always on. With your consent we also use Google Analytics, Microsoft
+        Clarity and, on tool pages, PostHog. Your PDF files are never sent anywhere.
+      </p>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <button type="button" class={buttonVariants()} data-consent-accept>
+          Accept analytics
+        </button>
+        <button type="button" class={buttonVariants({ variant: 'outline' })} data-consent-reject>
+          Reject
+        </button>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  import { type AnalyticsConfig, applyConsent, isGpcEnabled, readConsent, saveConsent } from '../lib/consent';
+
+  const config: AnalyticsConfig = {
+    gaId: import.meta.env.PUBLIC_GA_ID,
+    clarityId: import.meta.env.PUBLIC_CLARITY_ID,
+    posthogKey: import.meta.env.PUBLIC_POSTHOG_KEY,
+    posthogHost: import.meta.env.PUBLIC_POSTHOG_HOST,
+    isAppPage: document.body.dataset.appPage === 'true',
+  };
+  const banner = document.getElementById('consent-banner');
+
+  if (banner) {
+    const stored = readConsent();
+    if (stored) {
+      applyConsent(stored, config);
+    } else if (isGpcEnabled()) {
+      saveConsent({ analytics: false, behaviour: false, product: false });
+    } else {
+      banner.hidden = false;
+    }
+    const decide = (yes: boolean) => {
+      applyConsent(saveConsent({ analytics: yes, behaviour: yes, product: yes }), config);
+      banner.hidden = true;
+    };
+    banner.querySelector('[data-consent-accept]')?.addEventListener('click', () => decide(true));
+    banner.querySelector('[data-consent-reject]')?.addEventListener('click', () => decide(false));
+  }
+</script>

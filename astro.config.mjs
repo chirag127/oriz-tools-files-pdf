@@ -1,88 +1,77 @@
-// @ts-check
-import { defineConfig } from 'astro/config'
-import react from '@astrojs/react'
-import sitemap from '@astrojs/sitemap'
-import AstroPWA from '@vite-pwa/astro'
-import tailwindcss from '@tailwindcss/vite'
+import react from '@astrojs/react';
+import sitemap from '@astrojs/sitemap';
+import tailwindcss from '@tailwindcss/vite';
+import { AstroPWAIntegration } from '@vite-pwa/astro';
+import { defineConfig } from 'astro/config';
 
-// https://astro.build
 export default defineConfig({
-  site: 'https://pdf.oriz.in',
+  site: 'https://oriz.in',
+  base: '/pdf',
   output: 'static',
+  trailingSlash: 'always',
+  build: {
+    format: 'directory',
+  },
   integrations: [
     react(),
-    sitemap(),
-    AstroPWA({
+    sitemap({
+      filter: (page) => !page.includes('/404'),
+    }),
+    AstroPWAIntegration({
       registerType: 'autoUpdate',
-      injectRegister: false,
-      includeAssets: ['favicon.svg', '.well-known/assetlinks.json'],
       manifest: {
-        name: 'oriz PDF',
-        short_name: 'PDF',
-        id: '/',
-        start_url: '/',
-        scope: '/',
+        name: 'Oriz PDF Tools',
+        short_name: 'Oriz PDF',
+        id: '/pdf/',
+        start_url: '/pdf/',
+        scope: '/pdf/',
         display: 'standalone',
-        orientation: 'any',
         lang: 'en',
-        dir: 'ltr',
-        categories: ['productivity'],
+        categories: ['productivity', 'utilities'],
         description:
-          'Merge, split, rotate, reorder, and extract PDF pages, text, or images — 100% in your browser. No upload, no signup.',
-        background_color: '#0a0f14',
-        theme_color: '#22d3ee',
+          'Free browser-only PDF tools: merge, split, compress, PDF to images, and images to PDF. Files never leave your device.',
+        background_color: '#ffffff',
+        theme_color: '#171717',
         icons: [
-          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: '/icons/icon-256.png', sizes: '256x256', type: 'image/png', purpose: 'any' },
-          { src: '/icons/icon-384.png', sizes: '384x384', type: 'image/png', purpose: 'any' },
-          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-          { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
-        ],
-        screenshots: [
-          { src: '/screenshots/desktop.png', sizes: '1280x800', type: 'image/png', form_factor: 'wide', label: 'oriz PDF drafting table' },
-          { src: '/screenshots/mobile.png', sizes: '412x915', type: 'image/png', label: 'oriz PDF on mobile' },
+          { src: '/pdf/icons/pwa-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/pdf/icons/pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: '/pdf/icons/pwa-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,woff,woff2}'],
-        navigateFallback: '/',
+      generateSW: {
+        globPatterns: ['**/*.{js,css,html,svg,png}'],
+        globIgnores: ['**/pdf.worker*.mjs'],
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        navigateFallback: null,
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/(?:[^/]*\.)?(?:pollinations\.ai|g4f\.dev|gpt4free\.io)\/.*/i,
+            urlPattern: ({ request }) => request.mode === 'navigate',
             handler: 'NetworkFirst',
             options: {
-              cacheName: 'ai-endpoints',
-              networkTimeoutSeconds: 10,
-              expiration: { maxEntries: 32, maxAgeSeconds: 60 * 60 },
-              cacheableResponse: { statuses: [0, 200] },
+              cacheName: 'oriz-pdf-pages',
+              networkTimeoutSeconds: 3,
+              expiration: { maxEntries: 50 },
             },
           },
           {
-            urlPattern: /\.(?:woff2?|ttf|otf)$/i,
+            urlPattern: ({ url }) => url.pathname.endsWith('.mjs'),
             handler: 'CacheFirst',
             options: {
-              cacheName: 'fonts',
-              expiration: { maxEntries: 16, maxAgeSeconds: 365 * 24 * 60 * 60 },
+              cacheName: 'oriz-pdf-engines',
+              expiration: { maxEntries: 10, maxAgeSeconds: 30 * 24 * 60 * 60 },
             },
           },
         ],
+      },
+      experimental: {
+        directoryAndTrailingSlashHandler: true,
       },
     }),
   ],
   vite: {
     plugins: [tailwindcss()],
-    // pdfjs-dist / pdf-lib ship large modules; keep them out of the initial
-    // bundle — they're always dynamically imported at feature-trigger time.
     build: {
-      rollupOptions: {
-        output: {
-          manualChunks(id) {
-            if (id.includes('pdfjs-dist')) return 'pdfjs'
-            if (id.includes('pdf-lib')) return 'pdflib'
-          },
-        },
-      },
+      sourcemap: false,
     },
   },
-})
+});
