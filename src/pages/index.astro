@@ -1,16 +1,17 @@
 ---
-import { FileImageIcon, FilePlusIcon, LayersIcon, Minimize2Icon, ScissorsIcon, ShieldCheckIcon, WifiOffIcon, ZapIcon } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { BadgeCheckIcon, ChevronDownIcon, Code2Icon, ShieldCheckIcon, WifiOffIcon, ZapIcon } from 'lucide-react';
+import HomeTools from '../components/HomeTools';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { buildFaqJsonLd, PDF_TOOLS, SITE } from '../lib/tools';
 
-const icons = {
-  layers: LayersIcon,
-  scissors: ScissorsIcon,
-  minimize: Minimize2Icon,
-  image: FileImageIcon,
-  'file-plus': FilePlusIcon,
+const meta = {
+  merge: { category: 'Organize', keywords: 'join combine' },
+  split: { category: 'Organize', keywords: 'extract pages cut separate' },
+  compress: { category: 'Optimize', keywords: 'shrink reduce size smaller' },
+  'pdf-to-images': { category: 'Convert', keywords: 'png jpg jpeg webp export' },
+  'images-to-pdf': { category: 'Convert', keywords: 'photo scan jpg png create' },
 } as const;
+const homeTools = PDF_TOOLS.map((t) => ({ slug: t.slug, name: t.name, tagline: t.tagline, href: t.href, icon: t.icon, ...meta[t.slug] }));
 
 const faqs = [
   {
@@ -27,6 +28,11 @@ const faqs = [
     answer:
       'Yes. Oriz PDF is an installable web app. After your first visit, the pages work without an internet connection.',
   },
+  { question: 'Is there a file size limit?', answer: 'There is no server limit. The only limit is your device memory. Most devices handle files of a few hundred megabytes.' },
+  { question: 'Which browsers work?', answer: 'Current versions of Chrome, Edge, Firefox and Safari on desktop and mobile.' },
+  { question: 'Do the tools lower quality?', answer: 'Merge, split and lossless compress copy pages without re-encoding. Only strong compression and PDF to Images turn pages into pictures.' },
+  { question: 'Can I process many files at once?', answer: 'Yes. Merge and Images to PDF accept many files, and Split and PDF to Images can download all results as one ZIP.' },
+  { question: 'Is the code open source?', answer: 'Yes. Oriz PDF is MIT licensed and its code is public on GitHub.' },
 ];
 
 const site = Astro.site ?? new URL(SITE.url);
@@ -56,57 +62,31 @@ const breadcrumbs = [
   jsonLd={jsonLd}
   breadcrumbs={breadcrumbs}
 >
-  <section class="space-y-4 py-6 text-center">
-    <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">Free PDF tools, right in your browser</h1>
-    <p class="mx-auto max-w-2xl text-lg text-muted-foreground">
+  <section class="space-y-5 py-6 text-center">
+    <h1 class="text-3xl font-bold tracking-tight text-balance sm:text-5xl">Free PDF tools, right in your browser</h1>
+    <p class="mx-auto max-w-2xl text-lg text-balance text-muted-foreground">
       Merge, split, compress and convert PDFs without uploading them anywhere. No sign-up, no watermark, no limits.
     </p>
+    <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-medium" aria-label="Why Oriz PDF">
+      <li class="flex items-center gap-2"><ShieldCheckIcon className="size-5 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />Never uploaded</li>
+      <li class="flex items-center gap-2"><BadgeCheckIcon className="size-5 text-blue-700 dark:text-blue-300" aria-hidden="true" />Free, no sign-up</li>
+      <li class="flex items-center gap-2"><WifiOffIcon className="size-5 text-amber-800 dark:text-amber-300" aria-hidden="true" />Works offline</li>
+      <li class="flex items-center gap-2"><Code2Icon className="size-5" aria-hidden="true" />Open source (MIT)</li>
+    </ul>
   </section>
 
-  <section aria-labelledby="tools-heading" class="mt-6">
+  <section aria-labelledby="tools-heading" class="mt-4">
     <h2 id="tools-heading" class="sr-only">All PDF tools</h2>
-    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {
-        PDF_TOOLS.map((tool) => {
-          const Icon = icons[tool.icon];
-          return (
-            <li>
-              <a href={tool.href} class="flex h-full flex-col gap-3 rounded-xl border bg-card p-5 shadow-xs transition-colors hover:bg-muted">
-                <span class="flex items-center justify-between">
-                  <span class="grid size-10 place-items-center rounded-lg bg-muted">
-                    <Icon className="size-5" aria-hidden="true" />
-                  </span>
-                  <Badge variant="secondary">{tool.badge}</Badge>
-                </span>
-                <span class="text-lg font-semibold">{tool.name}</span>
-                <span class="text-sm text-muted-foreground">{tool.tagline}</span>
-              </a>
-            </li>
-          );
-        })
-      }
-    </ul>
+    <HomeTools client:load tools={homeTools} />
   </section>
 
-  <section aria-labelledby="why-heading" class="mt-16 space-y-6">
-    <h2 id="why-heading" class="text-2xl font-semibold">Why Oriz PDF</h2>
-    <ul class="grid gap-4 sm:grid-cols-3">
-      <li class="rounded-lg border p-4">
-        <ShieldCheckIcon className="size-5" aria-hidden="true" />
-        <h3 class="mt-2 font-semibold">Private by design</h3>
-        <p class="mt-1 text-sm text-muted-foreground">Files are processed on your device. There is no server to upload to.</p>
-      </li>
-      <li class="rounded-lg border p-4">
-        <ZapIcon className="size-5" aria-hidden="true" />
-        <h3 class="mt-2 font-semibold">Fast</h3>
-        <p class="mt-1 text-sm text-muted-foreground">No upload and no queue. The heavy PDF engine loads only when you use a tool.</p>
-      </li>
-      <li class="rounded-lg border p-4">
-        <WifiOffIcon className="size-5" aria-hidden="true" />
-        <h3 class="mt-2 font-semibold">Works offline</h3>
-        <p class="mt-1 text-sm text-muted-foreground">Install it as an app. Pages you have opened keep working without a connection.</p>
-      </li>
-    </ul>
+  <section aria-labelledby="why-heading" class="mt-16 space-y-6 rounded-2xl bg-muted/40 p-6 sm:p-8">
+    <h2 id="why-heading" class="text-2xl font-semibold">How it works</h2>
+    <ol class="grid gap-6 sm:grid-cols-3">
+      <li><span class="grid size-10 place-items-center rounded-lg bg-primary/10 font-bold">1</span><h3 class="mt-3 font-semibold">Pick a tool and add files</h3><p class="mt-1 text-base text-foreground/80">Drop or choose files. They are read on your device only.</p></li>
+      <li><span class="grid size-10 place-items-center rounded-lg bg-primary/10"><ZapIcon className="size-5" aria-hidden="true" /></span><h3 class="mt-3 font-semibold">Process in your browser</h3><p class="mt-1 text-base text-foreground/80">No upload and no queue. The PDF engine loads only when needed.</p></li>
+      <li><span class="grid size-10 place-items-center rounded-lg bg-primary/10 font-bold">3</span><h3 class="mt-3 font-semibold">Download the result</h3><p class="mt-1 text-base text-foreground/80">Save the file or a ZIP. Nothing is kept after you close the tab.</p></li>
+    </ol>
   </section>
 
   <section aria-labelledby="faq-heading" class="mt-16 space-y-4">
@@ -114,9 +94,12 @@ const breadcrumbs = [
     <div class="divide-y rounded-lg border">
       {
         faqs.map((faq) => (
-          <details class="p-4">
-            <summary class="cursor-pointer font-medium">{faq.question}</summary>
-            <p class="mt-3 text-sm text-muted-foreground">{faq.answer}</p>
+          <details class="group px-4">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-base font-medium [&::-webkit-details-marker]:hidden focus-visible:rounded focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+              {faq.question}
+              <ChevronDownIcon className="size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            <p class="pb-4 text-base leading-relaxed text-foreground/80">{faq.answer}</p>
           </details>
         ))
       }
