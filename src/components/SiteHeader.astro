@@ -6,8 +6,8 @@ import { PDF_TOOLS } from '../lib/tools';
 const current = Astro.url.pathname;
 ---
 
-<header class="z-40 border-b bg-background/95 backdrop-blur lg:sticky lg:top-0">
-  <div class="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4 sm:px-6">
+<header class="z-40 border-b bg-background/95 backdrop-blur sticky top-0">
+  <div class="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
     <a href="/pdf/" class="flex items-center gap-2 font-semibold">
       <span class="grid size-7 place-items-center rounded-md bg-primary text-xs font-bold text-primary-foreground" aria-hidden="true"
         >PDF</span
@@ -17,7 +17,7 @@ const current = Astro.url.pathname;
     <nav aria-label="PDF tools" class="ml-4 hidden md:block">
       <ul class="flex gap-1">
         {
-          PDF_TOOLS.map((tool) => (
+          PDF_TOOLS.slice(0, 5).map((tool) => (
             <li>
               <a
                 href={tool.href}

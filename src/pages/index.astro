@@ -10,6 +10,12 @@ const meta = {
   compress: { category: 'Optimize', keywords: 'shrink reduce size smaller' },
   'pdf-to-images': { category: 'Convert', keywords: 'png jpg jpeg webp export' },
   'images-to-pdf': { category: 'Convert', keywords: 'photo scan jpg png create' },
+  rotate: { category: 'Organize', keywords: 'turn flip landscape portrait' },
+  'delete-pages': { category: 'Organize', keywords: 'remove pages drop' },
+  'extract-pages': { category: 'Organize', keywords: 'pull select keep pages' },
+  reorder: { category: 'Organize', keywords: 'sort rearrange order move' },
+  'page-numbers': { category: 'Edit', keywords: 'number footer paginate' },
+  watermark: { category: 'Edit', keywords: 'stamp confidential draft text' },
 } as const;
 const homeTools = PDF_TOOLS.map((t) => ({ slug: t.slug, name: t.name, tagline: t.tagline, href: t.href, icon: t.icon, ...meta[t.slug] }));
 
@@ -65,7 +71,7 @@ const breadcrumbs = [
   <section class="space-y-5 py-6 text-center">
     <h1 class="text-3xl font-bold tracking-tight text-balance sm:text-5xl">Free PDF tools, right in your browser</h1>
     <p class="mx-auto max-w-2xl text-lg text-balance text-muted-foreground">
-      Merge, split, compress and convert PDFs without uploading them anywhere. No sign-up, no watermark, no limits.
+      Merge, split, rotate, number, watermark, compress and convert PDFs without uploading them anywhere. No sign-up, no watermark, no limits.
     </p>
     <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-medium" aria-label="Why Oriz PDF">
       <li class="flex items-center gap-2"><ShieldCheckIcon className="size-5 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />Never uploaded</li>

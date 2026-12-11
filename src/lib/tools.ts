@@ -16,13 +16,35 @@ export interface FaqItem {
 }
 
 export interface PdfToolDef {
-  readonly slug: 'merge' | 'split' | 'compress' | 'pdf-to-images' | 'images-to-pdf';
+  readonly slug:
+    | 'merge'
+    | 'split'
+    | 'compress'
+    | 'pdf-to-images'
+    | 'images-to-pdf'
+    | 'rotate'
+    | 'delete-pages'
+    | 'extract-pages'
+    | 'reorder'
+    | 'page-numbers'
+    | 'watermark';
   readonly name: string;
   readonly shortName: string;
   readonly tagline: string;
   readonly description: string;
   readonly href: string;
-  readonly icon: 'layers' | 'scissors' | 'minimize' | 'image' | 'file-plus';
+  readonly icon:
+    | 'layers'
+    | 'scissors'
+    | 'minimize'
+    | 'image'
+    | 'file-plus'
+    | 'rotate'
+    | 'trash'
+    | 'file-output'
+    | 'arrow-up-down'
+    | 'hash'
+    | 'stamp';
   readonly badge: string;
   readonly howToTitle: string;
   readonly steps: readonly HowToStep[];
@@ -277,6 +299,246 @@ export const PDF_TOOLS: readonly PdfToolDef[] = [
         question: 'Are my photos stored anywhere online?',
         answer:
           'Never. Images stay in your browser tab memory and are cleared as soon as you reset the list or close the tab.',
+      },
+    ],
+  },
+  {
+    slug: 'rotate',
+    name: 'Rotate PDF',
+    shortName: 'Rotate',
+    tagline: 'Turn all pages or chosen pages by 90 or 180 degrees.',
+    description:
+      'Rotate PDF pages by 90, 180 or 270 degrees in your browser. Rotate every page or only the pages you choose, then download at once.',
+    href: '/pdf/rotate/',
+    icon: 'rotate',
+    badge: 'New',
+    howToTitle: 'How to rotate PDF pages in your browser',
+    steps: [
+      {
+        title: 'Choose a PDF',
+        text: 'Pick or drop one PDF file.',
+      },
+      {
+        title: 'Pick the angle and pages',
+        text: 'Choose 90, 180 or 270 degrees. Leave pages blank to rotate all.',
+      },
+      {
+        title: 'Download',
+        text: 'Select Rotate PDF and the new file downloads.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Is my PDF uploaded when I use Rotate PDF?',
+        answer: 'No. The PDF is read and changed inside your browser tab. It never leaves your device.',
+      },
+      {
+        question: 'Does Rotate PDF lower quality?',
+        answer: 'No. Pages are kept as they are. Text stays selectable and images are not re-encoded.',
+      },
+      {
+        question: 'Is Rotate PDF free?',
+        answer: 'Yes. It is free with no sign-up, no watermark from us and no daily limit.',
+      },
+    ],
+  },
+  {
+    slug: 'delete-pages',
+    name: 'Delete PDF pages',
+    shortName: 'Delete pages',
+    tagline: 'Remove the pages you do not need from a PDF.',
+    description:
+      'Delete one or more pages from a PDF in your browser. Enter page numbers or ranges and download a clean copy with no upload.',
+    href: '/pdf/delete-pages/',
+    icon: 'trash',
+    badge: 'New',
+    howToTitle: 'How to delete pages from a PDF in your browser',
+    steps: [
+      {
+        title: 'Choose a PDF',
+        text: 'Pick or drop one PDF file.',
+      },
+      {
+        title: 'Enter pages to delete',
+        text: 'Type pages such as 2, 5-7.',
+      },
+      {
+        title: 'Download',
+        text: 'Select Delete pages and the new file downloads.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Is my PDF uploaded when I use Delete PDF pages?',
+        answer: 'No. The PDF is read and changed inside your browser tab. It never leaves your device.',
+      },
+      {
+        question: 'Does Delete PDF pages lower quality?',
+        answer: 'No. Pages are kept as they are. Text stays selectable and images are not re-encoded.',
+      },
+      {
+        question: 'Is Delete PDF pages free?',
+        answer: 'Yes. It is free with no sign-up, no watermark from us and no daily limit.',
+      },
+    ],
+  },
+  {
+    slug: 'extract-pages',
+    name: 'Extract PDF pages',
+    shortName: 'Extract pages',
+    tagline: 'Pull chosen pages out into a new PDF.',
+    description:
+      'Extract selected pages from a PDF into a new document in your browser. Keep any pages or ranges and download them as one file.',
+    href: '/pdf/extract-pages/',
+    icon: 'file-output',
+    badge: 'New',
+    howToTitle: 'How to extract pages from a PDF in your browser',
+    steps: [
+      {
+        title: 'Choose a PDF',
+        text: 'Pick or drop one PDF file.',
+      },
+      {
+        title: 'Enter pages to keep',
+        text: 'Type pages such as 1-3, 6.',
+      },
+      {
+        title: 'Download',
+        text: 'Select Extract pages and the new file downloads.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Is my PDF uploaded when I use Extract PDF pages?',
+        answer: 'No. The PDF is read and changed inside your browser tab. It never leaves your device.',
+      },
+      {
+        question: 'Does Extract PDF pages lower quality?',
+        answer: 'No. Pages are kept as they are. Text stays selectable and images are not re-encoded.',
+      },
+      {
+        question: 'Is Extract PDF pages free?',
+        answer: 'Yes. It is free with no sign-up, no watermark from us and no daily limit.',
+      },
+    ],
+  },
+  {
+    slug: 'reorder',
+    name: 'Reorder PDF pages',
+    shortName: 'Reorder',
+    tagline: 'Put PDF pages in any new order.',
+    description:
+      'Reorder the pages of a PDF in your browser. Type the new page order, such as 3, 1, 2, and download the rearranged file.',
+    href: '/pdf/reorder/',
+    icon: 'arrow-up-down',
+    badge: 'New',
+    howToTitle: 'How to reorder PDF pages in your browser',
+    steps: [
+      {
+        title: 'Choose a PDF',
+        text: 'Pick or drop one PDF file.',
+      },
+      {
+        title: 'Type the new order',
+        text: 'The box starts with the pages reversed. Edit it to any order.',
+      },
+      {
+        title: 'Download',
+        text: 'Select Reorder pages and the new file downloads.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Is my PDF uploaded when I use Reorder PDF pages?',
+        answer: 'No. The PDF is read and changed inside your browser tab. It never leaves your device.',
+      },
+      {
+        question: 'Does Reorder PDF pages lower quality?',
+        answer: 'No. Pages are kept as they are. Text stays selectable and images are not re-encoded.',
+      },
+      {
+        question: 'Is Reorder PDF pages free?',
+        answer: 'Yes. It is free with no sign-up, no watermark from us and no daily limit.',
+      },
+    ],
+  },
+  {
+    slug: 'page-numbers',
+    name: 'Add page numbers',
+    shortName: 'Page numbers',
+    tagline: 'Stamp "1 / 10" style numbers on every page.',
+    description:
+      'Add page numbers to a PDF in your browser. Choose bottom center, bottom right or top right and download the numbered file.',
+    href: '/pdf/page-numbers/',
+    icon: 'hash',
+    badge: 'New',
+    howToTitle: 'How to add page numbers to a PDF in your browser',
+    steps: [
+      {
+        title: 'Choose a PDF',
+        text: 'Pick or drop one PDF file.',
+      },
+      {
+        title: 'Pick a position',
+        text: 'Choose where the number goes on each page.',
+      },
+      {
+        title: 'Download',
+        text: 'Select Add page numbers and the new file downloads.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Is my PDF uploaded when I use Add page numbers?',
+        answer: 'No. The PDF is read and changed inside your browser tab. It never leaves your device.',
+      },
+      {
+        question: 'Does Add page numbers lower quality?',
+        answer: 'No. Pages are kept as they are. Text stays selectable and images are not re-encoded.',
+      },
+      {
+        question: 'Is Add page numbers free?',
+        answer: 'Yes. It is free with no sign-up, no watermark from us and no daily limit.',
+      },
+    ],
+  },
+  {
+    slug: 'watermark',
+    name: 'Watermark PDF',
+    shortName: 'Watermark',
+    tagline: 'Stamp diagonal text such as CONFIDENTIAL on every page.',
+    description:
+      'Add a text watermark to every page of a PDF in your browser. Type your text and download the watermarked file with no upload.',
+    href: '/pdf/watermark/',
+    icon: 'stamp',
+    badge: 'New',
+    howToTitle: 'How to watermark a PDF in your browser',
+    steps: [
+      {
+        title: 'Choose a PDF',
+        text: 'Pick or drop one PDF file.',
+      },
+      {
+        title: 'Type the watermark',
+        text: 'Enter text such as CONFIDENTIAL or DRAFT.',
+      },
+      {
+        title: 'Download',
+        text: 'Select Add watermark and the new file downloads.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Is my PDF uploaded when I use Watermark PDF?',
+        answer: 'No. The PDF is read and changed inside your browser tab. It never leaves your device.',
+      },
+      {
+        question: 'Does Watermark PDF lower quality?',
+        answer: 'No. Pages are kept as they are. Text stays selectable and images are not re-encoded.',
+      },
+      {
+        question: 'Is Watermark PDF free?',
+        answer: 'Yes. It is free with no sign-up, no watermark from us and no daily limit.',
       },
     ],
   },

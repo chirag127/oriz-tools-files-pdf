@@ -5,16 +5,16 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="mt-16 border-t">
-  <div class="mx-auto grid max-w-5xl gap-8 px-4 py-10 text-sm sm:grid-cols-3 sm:px-6">
+  <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-2 md:grid-cols-4 sm:px-6">
     <div class="space-y-2">
       <p class="font-semibold">Oriz PDF</p>
       <p class="text-muted-foreground">
         Free PDF tools that run in your browser. Your files stay on your device.
       </p>
     </div>
-    <nav aria-label="Footer: PDF tools">
+    <nav aria-label="Footer: PDF tools" class="md:col-span-2">
       <p class="mb-2 font-semibold">PDF tools</p>
-      <ul class="grid gap-1">
+      <ul class="grid gap-1 sm:grid-cols-2 md:col-span-2">
         {PDF_TOOLS.map((tool) => <li><a class="text-muted-foreground hover:text-foreground hover:underline" href={tool.href}>{tool.name}</a></li>)}
       </ul>
     </nav>

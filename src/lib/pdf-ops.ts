@@ -163,3 +163,89 @@ function deduplicateName(name: string, index: number): string {
   if (dot <= 0) return `${name}-${index}`;
   return `${name.slice(0, dot)}-${index}${name.slice(dot)}`;
 }
+
+/** Rotates the chosen pages (1-based; empty means all) by a multiple of 90 degrees. */
+export async function rotatePdfBytes(
+  bytes: Uint8Array,
+  angle: 90 | 180 | 270,
+  pages: readonly number[] = [],
+): Promise<Uint8Array> {
+  const { PDFDocument, degrees } = await loadPdfLib();
+  const doc = await PDFDocument.load(bytes);
+  const all = doc.getPages();
+  const targets = pages.length > 0 ? pages : all.map((_, i) => i + 1);
+  for (const n of targets) {
+    const page = all[n - 1];
+    if (!page) throw new RangeError(`Page ${n} is outside 1..${all.length}.`);
+    page.setRotation(degrees((page.getRotation().angle + angle) % 360));
+  }
+  return doc.save({ useObjectStreams: true });
+}
+
+/** Keeps only the given 1-based pages, in the given order (delete, extract or reorder). */
+export async function keepPagesBytes(bytes: Uint8Array, pages: readonly number[]): Promise<Uint8Array> {
+  if (pages.length === 0) throw new Error('Keep at least one page.');
+  const { PDFDocument } = await loadPdfLib();
+  const source = await PDFDocument.load(bytes);
+  const count = source.getPageCount();
+  for (const n of pages) {
+    if (!Number.isInteger(n) || n < 1 || n > count) throw new RangeError(`Page ${n} is outside 1..${count}.`);
+  }
+  const out = await PDFDocument.create();
+  const copied = await out.copyPages(
+    source,
+    pages.map((n) => n - 1),
+  );
+  for (const page of copied) out.addPage(page);
+  return out.save({ useObjectStreams: true });
+}
+
+export type StampPosition = 'bottom-center' | 'bottom-right' | 'top-right';
+
+/** Adds "n / total" page numbers. */
+export async function addPageNumbersBytes(
+  bytes: Uint8Array,
+  position: StampPosition = 'bottom-center',
+  start = 1,
+): Promise<Uint8Array> {
+  const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
+  const doc = await PDFDocument.load(bytes);
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const pages = doc.getPages();
+  const total = pages.length + start - 1;
+  const size = 10;
+  pages.forEach((page, i) => {
+    const text = `${i + start} / ${total}`;
+    const w = font.widthOfTextAtSize(text, size);
+    const { width, height } = page.getSize();
+    const x = position === 'bottom-center' ? (width - w) / 2 : width - w - 28;
+    const y = position === 'top-right' ? height - 28 : 20;
+    page.drawText(text, { x, y, size, font, color: rgb(0.2, 0.2, 0.2) });
+  });
+  return doc.save({ useObjectStreams: true });
+}
+
+/** Draws a diagonal text watermark on every page. */
+export async function watermarkPdfBytes(bytes: Uint8Array, text: string, opacity = 0.2): Promise<Uint8Array> {
+  const label = text.trim();
+  if (!label) throw new Error('Enter watermark text.');
+  const { PDFDocument, StandardFonts, rgb, degrees } = await loadPdfLib();
+  const doc = await PDFDocument.load(bytes);
+  const font = await doc.embedFont(StandardFonts.HelveticaBold);
+  for (const page of doc.getPages()) {
+    const { width, height } = page.getSize();
+    const size = Math.max(12, Math.min(width, height) / Math.max(4, label.length * 0.55));
+    const w = font.widthOfTextAtSize(label, size);
+    const rad = Math.PI / 4;
+    page.drawText(label, {
+      x: width / 2 - (Math.cos(rad) * w) / 2 + (Math.sin(rad) * size) / 2,
+      y: height / 2 - (Math.sin(rad) * w) / 2 - (Math.cos(rad) * size) / 2,
+      size,
+      font,
+      color: rgb(0.5, 0.5, 0.5),
+      opacity,
+      rotate: degrees(45),
+    });
+  }
+  return doc.save({ useObjectStreams: true });
+}

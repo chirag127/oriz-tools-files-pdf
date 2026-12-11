@@ -1,0 +1,11 @@
+---
+import PageTool from '../../components/tools/PageTool';
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import { getPdfTool } from '../../lib/tools';
+
+const tool = getPdfTool('watermark');
+---
+
+<ToolLayout tool={tool}>
+  <PageTool client:load kind="watermark" />
+</ToolLayout>

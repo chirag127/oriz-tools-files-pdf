@@ -1,11 +1,17 @@
 import {
   ArrowRightIcon,
+  ArrowUpDownIcon,
   FileImageIcon,
+  FileOutputIcon,
   FilePlusIcon,
+  HashIcon,
   LayersIcon,
   Minimize2Icon,
+  RotateCwIcon,
   ScissorsIcon,
   SearchIcon,
+  StampIcon,
+  Trash2Icon,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -14,7 +20,7 @@ export interface HomeTool {
   readonly name: string;
   readonly tagline: string;
   readonly href: string;
-  readonly icon: 'layers' | 'scissors' | 'minimize' | 'image' | 'file-plus';
+  readonly icon: keyof typeof icons;
   readonly category: string;
   readonly keywords: string;
 }
@@ -25,12 +31,19 @@ const icons = {
   minimize: Minimize2Icon,
   image: FileImageIcon,
   'file-plus': FilePlusIcon,
+  rotate: RotateCwIcon,
+  trash: Trash2Icon,
+  'file-output': FileOutputIcon,
+  'arrow-up-down': ArrowUpDownIcon,
+  hash: HashIcon,
+  stamp: StampIcon,
 } as const;
 
 const tints: Record<string, string> = {
-  Organize: 'bg-blue-500/10 text-blue-700 dark:text-blue-300',
-  Optimize: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
-  Convert: 'bg-amber-500/10 text-amber-800 dark:text-amber-300',
+  Organize: 'bg-blue-500/15 text-blue-700 dark:text-blue-300',
+  Optimize: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+  Convert: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
+  Edit: 'bg-violet-500/15 text-violet-700 dark:text-violet-300',
 };
 
 const RECENT_KEY = 'oriz-pdf-recent';
@@ -102,7 +115,7 @@ export default function HomeTools({ tools }: { tools: readonly HomeTool[] }) {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search tools, for example join or shrink"
+          placeholder="Search tools"
           className="h-12 w-full rounded-xl border bg-background pr-16 pl-12 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
         />
         <kbd className="pointer-events-none absolute top-1/2 right-4 hidden -translate-y-1/2 rounded border bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground sm:block">
@@ -142,7 +155,7 @@ export default function HomeTools({ tools }: { tools: readonly HomeTool[] }) {
             >
               {category} <span className="font-normal">({items.length})</span>
             </h2>
-            <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
               {items.map((tool) => {
                 const Icon = icons[tool.icon];
                 return (
@@ -158,7 +171,7 @@ export default function HomeTools({ tools }: { tools: readonly HomeTool[] }) {
                         <Icon className="size-5" aria-hidden="true" />
                       </span>
                       <span className="text-base font-semibold sm:text-lg">{tool.name}</span>
-                      <span className="hidden text-base leading-relaxed text-foreground/80 sm:block">
+                      <span className="line-clamp-2 text-sm leading-relaxed text-foreground/80 sm:text-base">
                         {tool.tagline}
                       </span>
                       <ArrowRightIcon

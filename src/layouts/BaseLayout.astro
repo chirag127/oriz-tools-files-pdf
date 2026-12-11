@@ -96,7 +96,7 @@ const safeJson = (data: unknown): string => JSON.stringify(data).replace(/</g, '
       href="#main">Skip to main content</a
     >
     <SiteHeader />
-    <main id="main" tabindex="-1" class="mx-auto w-full max-w-5xl px-4 py-6 outline-none sm:px-6">
+    <main id="main" tabindex="-1" class="mx-auto w-full max-w-6xl px-4 py-6 outline-none sm:px-6">
       {breadcrumbs.length > 0 && <Breadcrumbs items={breadcrumbs} />}
       <slot />
       <AdSlot />

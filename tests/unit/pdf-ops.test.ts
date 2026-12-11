@@ -184,19 +184,25 @@ describe('helpers', () => {
 });
 
 describe('tool catalogue and structured data', () => {
-  it('defines five tools under /pdf/ with steps and FAQs', () => {
+  it('defines eleven tools under /pdf/ with steps and FAQs', () => {
     expect(PDF_TOOLS.map((t) => t.slug)).toEqual([
       'merge',
       'split',
       'compress',
       'pdf-to-images',
       'images-to-pdf',
+      'rotate',
+      'delete-pages',
+      'extract-pages',
+      'reorder',
+      'page-numbers',
+      'watermark',
     ]);
     for (const tool of PDF_TOOLS) {
       expect(tool.href).toBe(`/pdf/${tool.slug}/`);
       expect(tool.steps.length).toBeGreaterThanOrEqual(3);
       expect(tool.faqs.length).toBeGreaterThanOrEqual(3);
-      expect(getRelatedTools(tool.slug)).toHaveLength(4);
+      expect(getRelatedTools(tool.slug)).toHaveLength(PDF_TOOLS.length - 1);
     }
   });
   it('builds HowTo and FAQPage JSON-LD', () => {
@@ -208,5 +214,21 @@ describe('tool catalogue and structured data', () => {
     const faq = buildFaqJsonLd(tool.faqs);
     expect(faq['@type']).toBe('FAQPage');
     expect((faq.mainEntity as unknown[]).length).toBe(tool.faqs.length);
+  });
+});
+
+describe('page tools', () => {
+  it('rotates, keeps, numbers and watermarks pages', async () => {
+    const ops = await import('../../src/lib/pdf-ops');
+    const src = await makePdf(3);
+    const rot = await PDFDocument.load(await ops.rotatePdfBytes(src, 90, [2]));
+    expect(rot.getPage(1).getRotation().angle).toBe(90);
+    expect(rot.getPage(0).getRotation().angle).toBe(0);
+    const kept = await PDFDocument.load(await ops.keepPagesBytes(src, [3, 1]));
+    expect(kept.getPages().map((p) => p.getWidth())).toEqual([202, 200]);
+    await expect(ops.keepPagesBytes(src, [4])).rejects.toThrow(RangeError);
+    expect(await getPdfPageCount(await ops.addPageNumbersBytes(src))).toBe(3);
+    expect(await getPdfPageCount(await ops.watermarkPdfBytes(src, 'DRAFT'))).toBe(3);
+    await expect(ops.watermarkPdfBytes(src, ' ')).rejects.toThrow();
   });
 });
