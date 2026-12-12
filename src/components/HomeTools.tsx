@@ -101,7 +101,7 @@ export default function HomeTools({ tools }: { tools: readonly HomeTool[] }) {
 
   return (
     <div className="space-y-8">
-      <div className="relative mx-auto max-w-xl">
+      <div className="relative max-w-xl">
         <label htmlFor="tool-search" className="sr-only">
           Search PDF tools
         </label>
@@ -155,7 +155,7 @@ export default function HomeTools({ tools }: { tools: readonly HomeTool[] }) {
             >
               {category} <span className="font-normal">({items.length})</span>
             </h2>
-            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+            <ul className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))]">
               {items.map((tool) => {
                 const Icon = icons[tool.icon];
                 return (

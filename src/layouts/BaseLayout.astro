@@ -1,13 +1,14 @@
 ---
-import '../styles/globals.css';
+import Base from '@chirag127/oriz-shell/BaseLayout.astro';
+import Footer from '@chirag127/oriz-shell/Footer.astro';
+import Header from '@chirag127/oriz-shell/Header.astro';
+import Sidebar from '@chirag127/oriz-shell/Sidebar.astro';
 import { pwaInfo } from 'virtual:pwa-info';
+import '../styles/globals.css';
 import AdSlot from '../components/AdSlot.astro';
 import AnalyticsHead from '../components/AnalyticsHead.astro';
-import Breadcrumbs from '../components/Breadcrumbs.astro';
 import ConsentBanner from '../components/ConsentBanner.astro';
-import SiteFooter from '../components/SiteFooter.astro';
-import SiteHeader from '../components/SiteHeader.astro';
-import { type NavItem, SITE } from '../lib/tools';
+import { type NavItem, PDF_TOOLS, SITE } from '../lib/tools';
 
 export interface Props {
   title: string;
@@ -21,64 +22,30 @@ export interface Props {
 const { title, description, jsonLd = [], breadcrumbs = [], isAppPage = false, noindex = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const site = Astro.site ?? new URL(SITE.url);
-const canonical = new URL(Astro.url.pathname, site).href;
 const ogImage = new URL(SITE.defaultOgImage, site).href;
 const fullTitle = title === SITE.name ? `${SITE.name}: ${SITE.tagline}` : `${title} | ${SITE.name}`;
-
-const breadcrumbLd =
-  breadcrumbs.length > 0
-    ? [
-        {
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: breadcrumbs.map((item, index) => ({
-            '@type': 'ListItem',
-            position: index + 1,
-            name: item.label,
-            item: new URL(item.href, site).href,
-          })),
-        },
-      ]
-    : [];
-const graph = [
-  { '@context': 'https://schema.org', '@type': 'Organization', name: SITE.brand, url: `${SITE.url}/` },
-  ...breadcrumbLd,
-  ...jsonLd,
+const tools: NavItem[] = PDF_TOOLS.map((t) => ({ label: t.name, href: t.href }));
+const nav: NavItem[] = [{ label: 'All tools', href: '/pdf/' }];
+const more: NavItem[] = [
+  { label: 'Source code (MIT)', href: 'https://github.com/chirag127/oriz-pdf' },
+  { label: 'llms.txt', href: '/pdf/llms.txt' },
+  { label: 'Privacy policy (PDF)', href: '/pdf/privacy/' },
+  { label: 'Terms of use (PDF)', href: '/pdf/terms/' },
 ];
-const safeJson = (data: unknown): string => JSON.stringify(data).replace(/</g, '\\u003c');
 ---
 
-<!doctype html>
-<html lang="en-IN">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
-    <script is:inline>
-      (() => {
-        let stored = null;
-        try {
-          stored = localStorage.getItem('theme');
-        } catch {
-          // Storage blocked: the system setting decides.
-        }
-        const dark =
-          stored === 'dark' || (stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.classList.toggle('dark', dark);
-      })();
-    </script>
-    <title>{fullTitle}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
-    <meta property="og:site_name" content={SITE.name} />
+<Base
+  title={fullTitle}
+  description={description}
+  siteName={SITE.name}
+  siteUrl={SITE.url}
+  jsonLd={jsonLd}
+  breadcrumbs={breadcrumbs}
+  isAppPage={isAppPage}
+  noindex={noindex}
+>
+  <Fragment slot="head">
     <meta property="og:locale" content={SITE.locale} />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -87,26 +54,29 @@ const safeJson = (data: unknown): string => JSON.stringify(data).replace(/</g, '
     <link rel="apple-touch-icon" href={`${base}icons/pwa-192.png`} />
     <link rel="sitemap" href={`${base}sitemap-index.xml`} />
     {pwaInfo && <Fragment set:html={pwaInfo.webManifest.linkTag} />}
-    {graph.map((item) => <script type="application/ld+json" set:html={safeJson(item)} />)}
     <AnalyticsHead />
-  </head>
-  <body class="min-h-svh antialiased" data-app-page={isAppPage ? 'true' : 'false'}>
-    <a
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
-      href="#main">Skip to main content</a
-    >
-    <SiteHeader />
-    <main id="main" tabindex="-1" class="mx-auto w-full max-w-6xl px-4 py-6 outline-none sm:px-6">
-      {breadcrumbs.length > 0 && <Breadcrumbs items={breadcrumbs} />}
-      <slot />
-      <AdSlot />
-    </main>
-    <SiteFooter />
+  </Fragment>
+  <Header slot="header" name="Oriz PDF" homeHref="/pdf/" section="PDF" nav={nav} tools={tools} allLabel="All PDF tools" />
+  <Sidebar slot="sidebar" items={[...nav, ...tools]} label="PDF tools" />
+  <slot />
+  <AdSlot slot="after-main" />
+  <Footer
+    slot="footer"
+    name="Oriz PDF"
+    blurb="Free PDF tools that run in your browser. Your files stay on your device."
+    sectionTitle="PDF"
+    links={nav}
+    toolsTitle="PDF tools"
+    tools={tools}
+    more={more}
+    credit="PDF.js (Apache-2.0) and pdf-lib (MIT) power the tools."
+  />
+  <Fragment slot="body-end">
     <ConsentBanner />
     <script>
       import { registerSW } from 'virtual:pwa-register';
 
       registerSW({ immediate: true });
     </script>
-  </body>
-</html>
+  </Fragment>
+</Base>
