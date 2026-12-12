@@ -11,3 +11,4 @@ dist-worker/
 public/pdfjs/
 test-results/
 playwright-report/
+.playwright-cli/
