@@ -1,5 +1,5 @@
-// After astro build: lay out dist-worker/ for the Cloudflare Worker so the site is served under /pdf/
-// (the same path it will have on oriz.in/pdf/*). The worker root gets the 404 page and a redirect to /pdf/.
+// After astro build: lay out dist-worker/ for the Cloudflare Worker so the site is served under /tools/files/pdf/
+// (the same path it will have on oriz.in/tools/files/pdf/*). The worker root gets the 404 page and a redirect to /tools/files/pdf/.
 // Also guards Cloudflare limits: 18,000 files (Free cap 20,000), 25 MiB per file, no source maps.
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
@@ -17,11 +17,16 @@ if (!existsSync(dist)) {
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
-cpSync(dist, join(out, 'pdf'), { recursive: true });
+cpSync(dist, join(out, 'tools', 'files', 'pdf'), { recursive: true });
 cpSync(join(dist, '404.html'), join(out, '404.html'));
 writeFileSync(
   join(out, 'index.html'),
-  '<!doctype html><meta charset="utf-8"><title>Oriz PDF</title><meta http-equiv="refresh" content="0; url=/pdf/"><link rel="canonical" href="https://oriz.in/pdf/"><a href="/pdf/">Oriz PDF tools</a>\n',
+  '<!doctype html><meta charset="utf-8"><title>Oriz PDF</title><meta http-equiv="refresh" content="0; url=/tools/files/pdf/"><link rel="canonical" href="https://oriz.in/tools/files/pdf/"><a href="/tools/files/pdf/">Oriz PDF tools</a>\n',
+);
+// Old /pdf/ links keep working: permanent redirect to the new path.
+writeFileSync(
+  join(out, '_redirects'),
+  ['/pdf /tools/files/pdf/ 301', '/pdf/* /tools/files/pdf/:splat 301', ''].join('\n'),
 );
 writeFileSync(
   join(out, '_headers'),
@@ -32,10 +37,10 @@ writeFileSync(
     '  X-Frame-Options: SAMEORIGIN',
     '  Permissions-Policy: camera=(), microphone=(), geolocation=()',
     '',
-    '/pdf/_astro/*',
+    '/tools/files/pdf/_astro/*',
     '  Cache-Control: public, max-age=31536000, immutable',
     '',
-    '/pdf/sw.js',
+    '/tools/files/pdf/sw.js',
     '  Cache-Control: public, max-age=0, must-revalidate',
     '',
   ].join('\n'),

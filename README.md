@@ -2,7 +2,7 @@
 
 Free PDF tools that run entirely in your browser. Your files never leave your device.
 
-Live (coming): <https://oriz.in/pdf/>
+Live (coming): <https://oriz.in/tools/files/pdf/>
 
 ## Tools
 

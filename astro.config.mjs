@@ -6,7 +6,7 @@ import { defineConfig } from 'astro/config';
 
 export default defineConfig({
   site: 'https://oriz.in',
-  base: '/pdf',
+  base: '/tools/files/pdf',
   output: 'static',
   trailingSlash: 'always',
   build: {
@@ -22,20 +22,20 @@ export default defineConfig({
       manifest: {
         name: 'Oriz PDF Tools',
         short_name: 'Oriz PDF',
-        id: '/pdf/',
-        start_url: '/pdf/',
-        scope: '/pdf/',
+        id: '/tools/files/pdf/',
+        start_url: '/tools/files/pdf/',
+        scope: '/tools/files/pdf/',
         display: 'standalone',
         lang: 'en',
         categories: ['productivity', 'utilities'],
         description:
-          'Free browser-only PDF tools: merge, split, compress, PDF to images, and images to PDF. Files never leave your device.',
+          'Free browser-only PDF tools: merge, split, compress, protect, unlock, sign, edit metadata, and convert PDFs. Files never leave your device.',
         background_color: '#ffffff',
         theme_color: '#171717',
         icons: [
-          { src: '/pdf/icons/pwa-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: '/pdf/icons/pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: '/pdf/icons/pwa-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: '/tools/files/pdf/icons/pwa-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/tools/files/pdf/icons/pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: '/tools/files/pdf/icons/pwa-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       generateSW: {

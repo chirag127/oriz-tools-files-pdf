@@ -7,6 +7,6 @@
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   },
-  // Preview on workers.dev only; custom route oriz.in/pdf/* attaches after review.
+  // Preview on workers.dev only; custom route oriz.in/tools/files/pdf/* attaches after review.
   "workers_dev": true
 }

@@ -17,7 +17,14 @@ import {
   mergePdfBytes,
   splitPdfBytes,
 } from '../../src/lib/pdf-ops';
-import { describeFileError, groupFileName, parsePageRanges, sizeChange } from '../../src/lib/pdf-utils';
+import {
+  describeFileError,
+  describeUnlockError,
+  groupFileName,
+  joinTextItems,
+  parsePageRanges,
+  sizeChange,
+} from '../../src/lib/pdf-utils';
 import { buildFaqJsonLd, buildHowToJsonLd, getRelatedTools, PDF_TOOLS } from '../../src/lib/tools';
 
 async function makePdf(pages: number, width = 200, title?: string): Promise<Uint8Array> {
@@ -184,7 +191,7 @@ describe('helpers', () => {
 });
 
 describe('tool catalogue and structured data', () => {
-  it('defines eleven tools under /pdf/ with steps and FAQs', () => {
+  it('defines sixteen tools under /tools/files/pdf/ with steps and FAQs', () => {
     expect(PDF_TOOLS.map((t) => t.slug)).toEqual([
       'merge',
       'split',
@@ -197,9 +204,14 @@ describe('tool catalogue and structured data', () => {
       'reorder',
       'page-numbers',
       'watermark',
+      'protect',
+      'unlock',
+      'sign',
+      'metadata',
+      'pdf-to-text',
     ]);
     for (const tool of PDF_TOOLS) {
-      expect(tool.href).toBe(`/pdf/${tool.slug}/`);
+      expect(tool.href).toBe(`/tools/files/pdf/${tool.slug}/`);
       expect(tool.steps.length).toBeGreaterThanOrEqual(3);
       expect(tool.faqs.length).toBeGreaterThanOrEqual(3);
       expect(getRelatedTools(tool.slug)).toHaveLength(PDF_TOOLS.length - 1);
@@ -208,7 +220,7 @@ describe('tool catalogue and structured data', () => {
   it('builds HowTo and FAQPage JSON-LD', () => {
     const tool = PDF_TOOLS[0];
     if (!tool) throw new Error('missing tool');
-    const howTo = buildHowToJsonLd(tool, 'https://oriz.in/pdf/merge/');
+    const howTo = buildHowToJsonLd(tool, 'https://oriz.in/tools/files/pdf/merge/');
     expect(howTo['@type']).toBe('HowTo');
     expect((howTo.step as unknown[]).length).toBe(tool.steps.length);
     const faq = buildFaqJsonLd(tool.faqs);
@@ -230,5 +242,56 @@ describe('page tools', () => {
     expect(await getPdfPageCount(await ops.addPageNumbersBytes(src))).toBe(3);
     expect(await getPdfPageCount(await ops.watermarkPdfBytes(src, 'DRAFT'))).toBe(3);
     await expect(ops.watermarkPdfBytes(src, ' ')).rejects.toThrow();
+  });
+});
+
+describe('protect, unlock, metadata, sign, text', () => {
+  it('protects with AES-256 and unlocks with the right password only', async () => {
+    const ops = await import('../../src/lib/pdf-ops');
+    const src = await makePdf(2, 200, 'Secret');
+    const locked = await ops.protectPdfBytes(src, 'pw1');
+    expect(Buffer.from(locked).toString('latin1')).toContain('/Encrypt');
+    await expect(PDFDocument.load(locked)).rejects.toThrow(/encrypted/i);
+    await expect(ops.unlockPdfBytes(locked, 'bad')).rejects.toThrow(/password/i);
+    const open = await ops.unlockPdfBytes(locked, 'pw1');
+    expect(Buffer.from(open).toString('latin1')).not.toContain('/Encrypt');
+    expect((await PDFDocument.load(open)).getPageCount()).toBe(2);
+    await expect(ops.protectPdfBytes(src, '')).rejects.toThrow();
+  });
+  it('reads and writes metadata', async () => {
+    const ops = await import('../../src/lib/pdf-ops');
+    const src = await makePdf(1, 200, 'Old');
+    const before = await ops.readPdfMetadata(src);
+    expect(before.title).toBe('Old');
+    expect(before.author).toBe('Someone');
+    const out = await ops.writePdfMetadata(src, { ...before, title: 'New', author: '', keywords: 'a, b' });
+    const after = await ops.readPdfMetadata(out);
+    expect(after.title).toBe('New');
+    expect(after.author).toBe('');
+    expect(after.keywords).toContain('a');
+  });
+  it('signs chosen pages and validates input', async () => {
+    const ops = await import('../../src/lib/pdf-ops');
+    const src = await makePdf(2);
+    const out = await ops.signPdfBytes(src, {
+      text: 'Jane Doe',
+      pages: [2],
+      position: 'bottom-right',
+      addDate: true,
+    });
+    expect(await getPdfPageCount(out)).toBe(2);
+    expect(out.byteLength).toBeGreaterThan(src.byteLength);
+    await expect(
+      ops.signPdfBytes(src, { text: ' ', pages: [1], position: 'top-left', addDate: false }),
+    ).rejects.toThrow();
+    await expect(
+      ops.signPdfBytes(src, { text: 'A', pages: [9], position: 'top-left', addDate: false }),
+    ).rejects.toThrow(RangeError);
+  });
+  it('joins text items and explains unlock errors', () => {
+    expect(joinTextItems([{ str: 'Hello ' }, { str: 'world', hasEOL: true }, { str: 'Next' }])).toBe(
+      'Hello world\nNext',
+    );
+    expect(describeUnlockError(new Error('Password incorrect'), 'a.pdf')).toMatch(/not correct/);
   });
 });

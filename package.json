@@ -2,7 +2,7 @@
   "name": "oriz-pdf",
   "version": "0.2.0",
   "private": true,
-  "description": "Free PDF tools that run in your browser: merge, split, compress and convert PDFs. Served at oriz.in/pdf/.",
+  "description": "Free PDF tools that run in your browser: merge, split, compress and convert PDFs. Served at oriz.in/tools/files/pdf/.",
   "license": "MIT",
   "type": "module",
   "packageManager": "npm@12.2.3",

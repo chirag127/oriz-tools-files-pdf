@@ -1,14 +1,19 @@
 # Oriz PDF
 
-> Free PDF tools that run entirely in the browser at https://oriz.in/pdf/. Files are processed on the user's device with pdf-lib (MIT) and PDF.js (Apache-2.0); nothing is uploaded. No sign-up, no watermark.
+> Free PDF tools that run entirely in the browser at https://oriz.in/tools/files/pdf/. Files are processed on the user's device with pdf-lib (MIT) and PDF.js (Apache-2.0); nothing is uploaded. No sign-up, no watermark.
 
 ## Tools
 
-- [Merge PDF](https://oriz.in/pdf/merge/): combine two or more PDFs in any order.
-- [Split PDF](https://oriz.in/pdf/split/): split by page ranges, every page, or every N pages; download as a ZIP.
-- [Compress PDF](https://oriz.in/pdf/compress/): lossless rewrite with metadata removal, or strong JPEG re-encoding for scans.
-- [PDF to Images](https://oriz.in/pdf/pdf-to-images/): render pages to PNG, JPEG or WebP at 72 to 144 DPI.
-- [Images to PDF](https://oriz.in/pdf/images-to-pdf/): turn JPG, PNG and WebP images into one PDF on A4, Letter or image-sized pages.
+- [Merge PDF](https://oriz.in/tools/files/pdf/merge/): combine two or more PDFs in any order.
+- [Split PDF](https://oriz.in/tools/files/pdf/split/): split by page ranges, every page, or every N pages; download as a ZIP.
+- [Compress PDF](https://oriz.in/tools/files/pdf/compress/): lossless rewrite with metadata removal, or strong JPEG re-encoding for scans.
+- [PDF to Images](https://oriz.in/tools/files/pdf/pdf-to-images/): render pages to PNG, JPEG or WebP at 72 to 144 DPI.
+- [Images to PDF](https://oriz.in/tools/files/pdf/images-to-pdf/): turn JPG, PNG and WebP images into one PDF on A4, Letter or image-sized pages.
+- [Protect PDF](https://oriz.in/tools/files/pdf/protect/): lock a PDF with an AES-256 password.
+- [Unlock PDF](https://oriz.in/tools/files/pdf/unlock/): remove a password you know.
+- [Sign PDF](https://oriz.in/tools/files/pdf/sign/): place a typed or image signature on chosen pages.
+- [Edit PDF metadata](https://oriz.in/tools/files/pdf/metadata/): view and change title, author, subject and keywords.
+- [PDF to text](https://oriz.in/tools/files/pdf/pdf-to-text/): extract the text layer and copy or save it.
 
 ## Source
 

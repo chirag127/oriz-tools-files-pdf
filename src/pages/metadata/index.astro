@@ -1,0 +1,11 @@
+---
+import MetadataTool from '../../components/tools/MetadataTool';
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import { getPdfTool } from '../../lib/tools';
+
+const tool = getPdfTool('metadata');
+---
+
+<ToolLayout tool={tool}>
+  <MetadataTool client:load />
+</ToolLayout>

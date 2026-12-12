@@ -27,7 +27,12 @@ export interface PdfToolDef {
     | 'extract-pages'
     | 'reorder'
     | 'page-numbers'
-    | 'watermark';
+    | 'watermark'
+    | 'protect'
+    | 'unlock'
+    | 'sign'
+    | 'metadata'
+    | 'pdf-to-text';
   readonly name: string;
   readonly shortName: string;
   readonly tagline: string;
@@ -44,7 +49,12 @@ export interface PdfToolDef {
     | 'file-output'
     | 'arrow-up-down'
     | 'hash'
-    | 'stamp';
+    | 'stamp'
+    | 'lock'
+    | 'lock-open'
+    | 'signature'
+    | 'tags'
+    | 'file-text';
   readonly badge: string;
   readonly howToTitle: string;
   readonly steps: readonly HowToStep[];
@@ -55,10 +65,10 @@ export const SITE = {
   name: 'Oriz PDF',
   brand: 'Oriz',
   url: 'https://oriz.in',
-  basePath: '/pdf',
+  basePath: '/tools/files/pdf',
   locale: 'en_IN',
   tagline: 'Free browser-only PDF tools. Files never leave your device.',
-  defaultOgImage: '/pdf/og-default.png',
+  defaultOgImage: '/tools/files/pdf/og-default.png',
 } as const;
 
 export const PDF_TOOLS: readonly PdfToolDef[] = [
@@ -69,7 +79,7 @@ export const PDF_TOOLS: readonly PdfToolDef[] = [
     tagline: 'Combine multiple PDF files into one document in any order.',
     description:
       'Merge two or more PDF files into a single PDF directly in your browser. Reorder files, check page counts, and download immediately with zero server uploads.',
-    href: '/pdf/merge/',
+    href: '/tools/files/pdf/merge/',
     icon: 'layers',
     badge: 'Client-side',
     howToTitle: 'How to merge PDF files in your browser',
@@ -117,7 +127,7 @@ export const PDF_TOOLS: readonly PdfToolDef[] = [
     tagline: 'Extract page ranges, split every page, or divide into equal chunks.',
     description:
       'Split a PDF into separate documents by custom page ranges, single pages, or fixed page chunks. Download individual PDFs or grab everything in one ZIP file.',
-    href: '/pdf/split/',
+    href: '/tools/files/pdf/split/',
     icon: 'scissors',
     badge: 'ZIP supported',
     howToTitle: 'How to split a PDF into separate files',
@@ -165,7 +175,7 @@ export const PDF_TOOLS: readonly PdfToolDef[] = [
     tagline: 'Shrink PDF size with lossless cleanup or strong image re-compression.',
     description:
       'Reduce PDF file size directly in your browser. Choose lossless object-stream optimization to keep crisp text, or strong compression for heavy scanned PDFs.',
-    href: '/pdf/compress/',
+    href: '/tools/files/pdf/compress/',
     icon: 'minimize',
     badge: '2 modes',
     howToTitle: 'How to compress a PDF without uploading it',
@@ -213,7 +223,7 @@ export const PDF_TOOLS: readonly PdfToolDef[] = [
     tagline: 'Render PDF pages to PNG, JPEG, or WebP images at up to 2x scale.',
     description:
       'Convert every page or selected ranges of a PDF into high-resolution PNG, JPEG, or WebP images in your browser. Preview thumbnails and download individually or as a ZIP.',
-    href: '/pdf/pdf-to-images/',
+    href: '/tools/files/pdf/pdf-to-images/',
     icon: 'image',
     badge: 'PNG / JPG / WebP',
     howToTitle: 'How to convert a PDF to images',
@@ -261,7 +271,7 @@ export const PDF_TOOLS: readonly PdfToolDef[] = [
     tagline: 'Turn JPG, PNG, and WebP photos or scans into one clean PDF.',
     description:
       'Convert JPG, PNG, and WebP images into a single PDF document right in your browser. Reorder images, pick A4, Letter, or Fit-to-Image sizing, and set page margins.',
-    href: '/pdf/images-to-pdf/',
+    href: '/tools/files/pdf/images-to-pdf/',
     icon: 'file-plus',
     badge: 'A4 / Letter / Fit',
     howToTitle: 'How to turn images into a single PDF',
@@ -309,7 +319,7 @@ export const PDF_TOOLS: readonly PdfToolDef[] = [
     tagline: 'Turn all pages or chosen pages by 90 or 180 degrees.',
     description:
       'Rotate PDF pages by 90, 180 or 270 degrees in your browser. Rotate every page or only the pages you choose, then download at once.',
-    href: '/pdf/rotate/',
+    href: '/tools/files/pdf/rotate/',
     icon: 'rotate',
     badge: 'New',
     howToTitle: 'How to rotate PDF pages in your browser',
@@ -349,7 +359,7 @@ export const PDF_TOOLS: readonly PdfToolDef[] = [
     tagline: 'Remove the pages you do not need from a PDF.',
     description:
       'Delete one or more pages from a PDF in your browser. Enter page numbers or ranges and download a clean copy with no upload.',
-    href: '/pdf/delete-pages/',
+    href: '/tools/files/pdf/delete-pages/',
     icon: 'trash',
     badge: 'New',
     howToTitle: 'How to delete pages from a PDF in your browser',
@@ -389,7 +399,7 @@ export const PDF_TOOLS: readonly PdfToolDef[] = [
     tagline: 'Pull chosen pages out into a new PDF.',
     description:
       'Extract selected pages from a PDF into a new document in your browser. Keep any pages or ranges and download them as one file.',
-    href: '/pdf/extract-pages/',
+    href: '/tools/files/pdf/extract-pages/',
     icon: 'file-output',
     badge: 'New',
     howToTitle: 'How to extract pages from a PDF in your browser',
@@ -429,7 +439,7 @@ export const PDF_TOOLS: readonly PdfToolDef[] = [
     tagline: 'Put PDF pages in any new order.',
     description:
       'Reorder the pages of a PDF in your browser. Type the new page order, such as 3, 1, 2, and download the rearranged file.',
-    href: '/pdf/reorder/',
+    href: '/tools/files/pdf/reorder/',
     icon: 'arrow-up-down',
     badge: 'New',
     howToTitle: 'How to reorder PDF pages in your browser',
@@ -469,7 +479,7 @@ export const PDF_TOOLS: readonly PdfToolDef[] = [
     tagline: 'Stamp "1 / 10" style numbers on every page.',
     description:
       'Add page numbers to a PDF in your browser. Choose bottom center, bottom right or top right and download the numbered file.',
-    href: '/pdf/page-numbers/',
+    href: '/tools/files/pdf/page-numbers/',
     icon: 'hash',
     badge: 'New',
     howToTitle: 'How to add page numbers to a PDF in your browser',
@@ -509,7 +519,7 @@ export const PDF_TOOLS: readonly PdfToolDef[] = [
     tagline: 'Stamp diagonal text such as CONFIDENTIAL on every page.',
     description:
       'Add a text watermark to every page of a PDF in your browser. Type your text and download the watermarked file with no upload.',
-    href: '/pdf/watermark/',
+    href: '/tools/files/pdf/watermark/',
     icon: 'stamp',
     badge: 'New',
     howToTitle: 'How to watermark a PDF in your browser',
@@ -538,6 +548,254 @@ export const PDF_TOOLS: readonly PdfToolDef[] = [
       },
       {
         question: 'Is Watermark PDF free?',
+        answer: 'Yes. It is free with no sign-up, no watermark from us and no daily limit.',
+      },
+    ],
+  },
+  {
+    slug: 'protect',
+    name: 'Protect PDF',
+    shortName: 'Protect',
+    tagline: 'Lock a PDF with a password using AES-256 encryption.',
+    description:
+      'Add a password to a PDF in your browser. The file is encrypted with AES-256 on your device, so the password and the document are never sent anywhere.',
+    href: '/tools/files/pdf/protect/',
+    icon: 'lock',
+    badge: 'New',
+    howToTitle: 'How to password protect a PDF in your browser',
+    steps: [
+      {
+        title: 'Choose a PDF',
+        text: 'Pick or drop one PDF file.',
+      },
+      {
+        title: 'Set a password',
+        text: 'Type a password and type it again to confirm it.',
+      },
+      {
+        title: 'Download',
+        text: 'Select Protect PDF and the locked file downloads.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Is my PDF uploaded when I use Protect PDF?',
+        answer: 'No. The PDF is read and changed inside your browser tab. It never leaves your device.',
+      },
+      {
+        question: 'What encryption does Protect PDF use?',
+        answer:
+          'It uses AES-256, the strongest method in the PDF standard. Any current PDF reader asks for the password to open the file.',
+      },
+      {
+        question: 'What if I forget the password?',
+        answer:
+          'The password cannot be recovered. We never see it. Keep a copy of the password in a safe place.',
+      },
+      {
+        question: 'Can I use the same password to unlock it later?',
+        answer: 'Yes. Use the Unlock PDF tool with the same password to remove it.',
+      },
+      {
+        question: 'Is Protect PDF free?',
+        answer: 'Yes. It is free with no sign-up, no watermark from us and no daily limit.',
+      },
+    ],
+  },
+  {
+    slug: 'unlock',
+    name: 'Unlock PDF',
+    shortName: 'Unlock',
+    tagline: 'Remove the password from a PDF when you know it.',
+    description:
+      'Unlock a password protected PDF in your browser. Enter the password you know and download a copy that opens without one.',
+    href: '/tools/files/pdf/unlock/',
+    icon: 'lock-open',
+    badge: 'New',
+    howToTitle: 'How to remove a password from a PDF in your browser',
+    steps: [
+      {
+        title: 'Choose a PDF',
+        text: 'Pick or drop the password protected PDF.',
+      },
+      {
+        title: 'Enter the password',
+        text: 'Type the password that opens the file.',
+      },
+      {
+        title: 'Download',
+        text: 'Select Unlock PDF and the file without a password downloads.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Is my PDF uploaded when I use Unlock PDF?',
+        answer: 'No. The PDF is read and changed inside your browser tab. It never leaves your device.',
+      },
+      {
+        question: 'Can Unlock PDF crack a password I do not know?',
+        answer:
+          'No. You must enter the correct password. The tool only removes a password that you already have.',
+      },
+      {
+        question: 'Does Unlock PDF change my pages?',
+        answer: 'No. Pages are copied as they are. Text stays selectable and images are not re-encoded.',
+      },
+      {
+        question: 'Why does it say the password is wrong?',
+        answer: 'The password is case sensitive. Check for extra spaces and try again.',
+      },
+      {
+        question: 'Is Unlock PDF free?',
+        answer: 'Yes. It is free with no sign-up, no watermark from us and no daily limit.',
+      },
+    ],
+  },
+  {
+    slug: 'sign',
+    name: 'Sign PDF',
+    shortName: 'Sign',
+    tagline: 'Place your typed name or signature image on a PDF.',
+    description:
+      'Sign a PDF in your browser. Type your name or add a picture of your signature, pick the page and corner, and download the signed copy.',
+    href: '/tools/files/pdf/sign/',
+    icon: 'signature',
+    badge: 'New',
+    howToTitle: 'How to sign a PDF in your browser',
+    steps: [
+      {
+        title: 'Choose a PDF',
+        text: 'Pick or drop one PDF file.',
+      },
+      {
+        title: 'Add your signature',
+        text: 'Type your name or choose a PNG or JPG picture of your signature. Pick the pages and the corner.',
+      },
+      {
+        title: 'Download',
+        text: 'Select Sign PDF and the signed file downloads.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Is my PDF uploaded when I use Sign PDF?',
+        answer: 'No. The PDF is read and changed inside your browser tab. It never leaves your device.',
+      },
+      {
+        question: 'Is this a digital signature with a certificate?',
+        answer:
+          'No. It places a visible mark on the page, like signing on paper. It does not add a certificate or prove who signed.',
+      },
+      {
+        question: 'Which pages get signed?',
+        answer: 'Leave the pages box blank to sign the last page, or enter pages such as 1, 3-4.',
+      },
+      {
+        question: 'Can I use a photo of my handwriting?',
+        answer:
+          'Yes. Use a PNG with a clear background or a JPG on white paper, and it is placed as a small image.',
+      },
+      {
+        question: 'Is Sign PDF free?',
+        answer: 'Yes. It is free with no sign-up, no watermark from us and no daily limit.',
+      },
+    ],
+  },
+  {
+    slug: 'metadata',
+    name: 'Edit PDF metadata',
+    shortName: 'Metadata',
+    tagline: 'View and change the title, author, subject and keywords.',
+    description:
+      'Edit the title, author, subject, keywords, creator and producer of a PDF in your browser. Clear private fields before you share a file.',
+    href: '/tools/files/pdf/metadata/',
+    icon: 'tags',
+    badge: 'New',
+    howToTitle: 'How to edit PDF metadata in your browser',
+    steps: [
+      {
+        title: 'Choose a PDF',
+        text: 'Pick or drop one PDF file. Its current fields appear.',
+      },
+      {
+        title: 'Edit the fields',
+        text: 'Change any field, or clear it to remove it.',
+      },
+      {
+        title: 'Download',
+        text: 'Select Save metadata and the updated file downloads.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Is my PDF uploaded when I use Edit PDF metadata?',
+        answer: 'No. The PDF is read and changed inside your browser tab. It never leaves your device.',
+      },
+      {
+        question: 'What is PDF metadata?',
+        answer:
+          'It is the hidden information stored in a PDF, such as the title, author, subject, keywords and the program that made it.',
+      },
+      {
+        question: 'Can I remove my name from a PDF?',
+        answer: 'Yes. Clear the Author and Creator fields and save. Page content is not changed.',
+      },
+      {
+        question: 'Does Edit PDF metadata change the pages?',
+        answer: 'No. Only the info fields change. Text stays selectable and images are not re-encoded.',
+      },
+      {
+        question: 'Is Edit PDF metadata free?',
+        answer: 'Yes. It is free with no sign-up, no watermark from us and no daily limit.',
+      },
+    ],
+  },
+  {
+    slug: 'pdf-to-text',
+    name: 'PDF to text',
+    shortName: 'PDF to text',
+    tagline: 'Pull the text out of a PDF and copy it or save a .txt file.',
+    description:
+      'Convert a PDF to plain text in your browser. Copy the text or download a .txt file. Works on PDFs that have a text layer, with no upload.',
+    href: '/tools/files/pdf/pdf-to-text/',
+    icon: 'file-text',
+    badge: 'New',
+    howToTitle: 'How to convert a PDF to text in your browser',
+    steps: [
+      {
+        title: 'Choose a PDF',
+        text: 'Pick or drop one PDF file. Enter the password if it has one.',
+      },
+      {
+        title: 'Extract the text',
+        text: 'Select Extract text. The text of every page appears below.',
+      },
+      {
+        title: 'Copy or download',
+        text: 'Copy the text, or download it as a .txt file.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Is my PDF uploaded when I use PDF to text?',
+        answer: 'No. The PDF is read and changed inside your browser tab. It never leaves your device.',
+      },
+      {
+        question: 'Why is the text empty for my scanned PDF?',
+        answer:
+          'A scan is a picture of a page and has no text layer. This tool reads the text layer only and does not do OCR.',
+      },
+      {
+        question: 'Is the layout kept?',
+        answer:
+          'The reading order and line breaks are kept as well as the PDF allows. Tables and columns can come out as plain lines.',
+      },
+      {
+        question: 'Does it work on password protected PDFs?',
+        answer: 'Yes, if you enter the password. The password stays in your browser.',
+      },
+      {
+        question: 'Is PDF to text free?',
         answer: 'Yes. It is free with no sign-up, no watermark from us and no daily limit.',
       },
     ],

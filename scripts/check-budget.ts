@@ -7,7 +7,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const BUDGET_BYTES = 100 * 1024;
-const BASE = '/pdf/';
+const BASE = '/tools/files/pdf/';
 const dist = resolve(process.cwd(), process.argv[2] ?? 'dist');
 
 if (!existsSync(dist)) {

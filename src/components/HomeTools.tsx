@@ -4,13 +4,18 @@ import {
   FileImageIcon,
   FileOutputIcon,
   FilePlusIcon,
+  FileTextIcon,
   HashIcon,
   LayersIcon,
+  LockIcon,
+  LockOpenIcon,
   Minimize2Icon,
   RotateCwIcon,
   ScissorsIcon,
   SearchIcon,
+  SignatureIcon,
   StampIcon,
+  TagsIcon,
   Trash2Icon,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -37,6 +42,11 @@ const icons = {
   'arrow-up-down': ArrowUpDownIcon,
   hash: HashIcon,
   stamp: StampIcon,
+  lock: LockIcon,
+  'lock-open': LockOpenIcon,
+  signature: SignatureIcon,
+  tags: TagsIcon,
+  'file-text': FileTextIcon,
 } as const;
 
 const tints: Record<string, string> = {
@@ -44,6 +54,7 @@ const tints: Record<string, string> = {
   Optimize: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
   Convert: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
   Edit: 'bg-violet-500/15 text-violet-700 dark:text-violet-300',
+  Secure: 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
 };
 
 const RECENT_KEY = 'oriz-pdf-recent';

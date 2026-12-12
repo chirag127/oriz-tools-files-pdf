@@ -16,6 +16,11 @@ const meta = {
   reorder: { category: 'Organize', keywords: 'sort rearrange order move' },
   'page-numbers': { category: 'Edit', keywords: 'number footer paginate' },
   watermark: { category: 'Edit', keywords: 'stamp confidential draft text' },
+  protect: { category: 'Secure', keywords: 'password encrypt lock aes' },
+  unlock: { category: 'Secure', keywords: 'password decrypt remove open' },
+  sign: { category: 'Edit', keywords: 'signature autograph name sign' },
+  metadata: { category: 'Edit', keywords: 'title author properties info keywords' },
+  'pdf-to-text': { category: 'Convert', keywords: 'extract txt copy text ocr' },
 } as const;
 const homeTools = PDF_TOOLS.map((t) => ({ slug: t.slug, name: t.name, tagline: t.tagline, href: t.href, icon: t.icon, ...meta[t.slug] }));
 
@@ -58,7 +63,7 @@ const jsonLd = [
 ];
 const breadcrumbs = [
   { label: 'Oriz', href: '/' },
-  { label: 'PDF tools', href: '/pdf/' },
+  { label: 'PDF tools', href: '/tools/files/pdf/' },
 ];
 ---
 
@@ -71,7 +76,7 @@ const breadcrumbs = [
   <section class="space-y-3 py-2">
     <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Free PDF tools, right in your browser</h1>
     <p class="max-w-2xl text-lg text-muted-foreground">
-      Merge, split, rotate, number, watermark, compress and convert PDFs without uploading them anywhere. No sign-up, no watermark, no limits.
+      Merge, split, rotate, number, watermark, sign, protect, unlock, compress and convert PDFs without uploading them anywhere. No sign-up, no watermark, no limits.
     </p>
     <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium" aria-label="Why Oriz PDF">
       <li class="flex items-center gap-2"><ShieldCheckIcon className="size-5 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />Never uploaded</li>

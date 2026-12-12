@@ -1,0 +1,11 @@
+---
+import PdfToTextTool from '../../components/tools/PdfToTextTool';
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import { getPdfTool } from '../../lib/tools';
+
+const tool = getPdfTool('pdf-to-text');
+---
+
+<ToolLayout tool={tool}>
+  <PdfToTextTool client:load />
+</ToolLayout>

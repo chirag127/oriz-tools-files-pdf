@@ -1,5 +1,5 @@
 // Browser-only helpers for downloading files, decoding images, and rendering PDF pages with pdf.js.
-import { baseName, parsePageRanges } from './pdf-utils';
+import { baseName, joinTextItems, parsePageRanges } from './pdf-utils';
 
 export function downloadBytes(bytes: Uint8Array, fileName: string, mimeType: string): void {
   const copy = new Uint8Array(bytes.byteLength);
@@ -225,6 +225,39 @@ export async function compressPdfRasterBytes(
       outPdf.setCreator('');
     }
     return outPdf.save({ useObjectStreams: true });
+  } finally {
+    await loadingTask.destroy();
+  }
+}
+
+export interface ExtractedText {
+  readonly pageCount: number;
+  readonly text: string;
+}
+
+/** Pulls the text layer out of a PDF with pdf.js. Scanned PDFs without a text layer give empty pages. */
+export async function extractPdfText(
+  file: File,
+  password?: string,
+  onProgress?: (current: number, total: number) => void,
+): Promise<ExtractedText> {
+  const pdfjs = await loadPdfJs();
+  const data = new Uint8Array(await file.arrayBuffer());
+  const loadingTask = pdfjs.getDocument({ data, password, ...pdfJsAssetOptions() });
+  const doc = await loadingTask.promise;
+  try {
+    const parts: string[] = [];
+    for (let n = 1; n <= doc.numPages; n += 1) {
+      onProgress?.(n, doc.numPages);
+      const page = await doc.getPage(n);
+      const content = await page.getTextContent();
+      const items = content.items.filter(
+        (item): item is (typeof content.items)[number] & { str: string } => 'str' in item,
+      );
+      parts.push(joinTextItems(items));
+      page.cleanup();
+    }
+    return { pageCount: doc.numPages, text: parts.map((p, i) => `--- Page ${i + 1} ---\n${p}`).join('\n\n') };
   } finally {
     await loadingTask.destroy();
   }

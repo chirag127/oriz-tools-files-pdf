@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://oriz.in/pdf/sitemap-index.xml
+Sitemap: https://oriz.in/tools/files/pdf/sitemap-index.xml

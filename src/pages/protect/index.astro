@@ -1,0 +1,11 @@
+---
+import ProtectTool from '../../components/tools/ProtectTool';
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import { getPdfTool } from '../../lib/tools';
+
+const tool = getPdfTool('protect');
+---
+
+<ToolLayout tool={tool}>
+  <ProtectTool client:load />
+</ToolLayout>

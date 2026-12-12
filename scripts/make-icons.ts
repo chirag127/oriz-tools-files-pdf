@@ -38,7 +38,7 @@ const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" vi
   <text x="108" y="220" font-family="Arial, sans-serif" font-size="72" font-weight="700" fill="#171717">Oriz PDF</text>
   <text x="108" y="320" font-family="Arial, sans-serif" font-size="44" fill="#171717">Merge, split, compress and convert PDFs</text>
   <text x="108" y="400" font-family="Arial, sans-serif" font-size="32" fill="#525252">Free. Runs in your browser. Files never leave your device.</text>
-  <text x="108" y="520" font-family="Arial, sans-serif" font-size="30" fill="#525252">oriz.in/pdf</text>
+  <text x="108" y="520" font-family="Arial, sans-serif" font-size="30" fill="#525252">oriz.in/tools/files/pdf</text>
 </svg>`;
 await sharp(Buffer.from(og)).png().toFile(join(pub, 'og-default.png'));
 console.log('Generated favicon.svg, icons/pwa-*.png and og-default.png in public/');

@@ -249,3 +249,131 @@ export async function watermarkPdfBytes(bytes: Uint8Array, text: string, opacity
   }
   return doc.save({ useObjectStreams: true });
 }
+
+/** Encrypts a PDF with AES-256. The owner password defaults to the user password. */
+export async function protectPdfBytes(
+  bytes: Uint8Array,
+  userPassword: string,
+  ownerPassword?: string,
+): Promise<Uint8Array> {
+  if (userPassword.length === 0) throw new Error('Enter a password.');
+  const { PDFDocument } = await loadPdfLib();
+  const doc = await PDFDocument.load(bytes);
+  doc.encrypt({ userPassword, ownerPassword: ownerPassword || userPassword, algorithm: 'AES-256' });
+  return doc.save({ useObjectStreams: false });
+}
+
+/** Opens a password protected PDF and rewrites its pages and info fields without encryption. */
+export async function unlockPdfBytes(bytes: Uint8Array, password: string): Promise<Uint8Array> {
+  const { PDFDocument } = await loadPdfLib();
+  const source = await PDFDocument.load(bytes, { password });
+  const clean = await PDFDocument.create();
+  const pages = await clean.copyPages(source, source.getPageIndices());
+  for (const page of pages) clean.addPage(page);
+  const title = source.getTitle();
+  const author = source.getAuthor();
+  const subject = source.getSubject();
+  const keywords = source.getKeywords();
+  if (title) clean.setTitle(title);
+  if (author) clean.setAuthor(author);
+  if (subject) clean.setSubject(subject);
+  if (keywords) clean.setKeywords(keywords.split(/\s*[,;]\s*|\s+/).filter(Boolean));
+  return clean.save({ useObjectStreams: true });
+}
+
+export interface PdfMetadata {
+  readonly title: string;
+  readonly author: string;
+  readonly subject: string;
+  readonly keywords: string;
+  readonly creator: string;
+  readonly producer: string;
+}
+
+/** Reads the document info fields. Missing fields come back as empty strings. */
+export async function readPdfMetadata(bytes: Uint8Array): Promise<PdfMetadata> {
+  const { PDFDocument } = await loadPdfLib();
+  const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+  return {
+    title: doc.getTitle() ?? '',
+    author: doc.getAuthor() ?? '',
+    subject: doc.getSubject() ?? '',
+    keywords: doc.getKeywords() ?? '',
+    creator: doc.getCreator() ?? '',
+    producer: doc.getProducer() ?? '',
+  };
+}
+
+/** Writes the document info fields. Empty values clear the field. */
+export async function writePdfMetadata(bytes: Uint8Array, meta: PdfMetadata): Promise<Uint8Array> {
+  const { PDFDocument } = await loadPdfLib();
+  const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+  doc.setTitle(meta.title);
+  doc.setAuthor(meta.author);
+  doc.setSubject(meta.subject);
+  doc.setKeywords(meta.keywords.split(/\s*,\s*/).filter(Boolean));
+  doc.setCreator(meta.creator);
+  doc.setProducer(meta.producer);
+  doc.setModificationDate(new Date());
+  return doc.save({ useObjectStreams: true });
+}
+
+export type SignPosition = 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right';
+
+export interface SignOptions {
+  /** Typed signature text. Used when no image is given. */
+  readonly text?: string;
+  /** PNG or JPEG signature image bytes. */
+  readonly image?: { readonly bytes: Uint8Array; readonly format: 'png' | 'jpeg' };
+  /** 1-based pages to sign. */
+  readonly pages: readonly number[];
+  readonly position: SignPosition;
+  readonly addDate: boolean;
+}
+
+/**
+ * Places a visible signature (typed name or image) on the chosen pages.
+ * This is a visual mark. It is not a cryptographic digital signature.
+ */
+export async function signPdfBytes(bytes: Uint8Array, options: SignOptions): Promise<Uint8Array> {
+  const label = options.text?.trim() ?? '';
+  if (!options.image && !label) throw new Error('Type a signature or add a signature image.');
+  if (options.pages.length === 0) throw new Error('Choose at least one page to sign.');
+  const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
+  const doc = await PDFDocument.load(bytes);
+  const all = doc.getPages();
+  const font = await doc.embedFont(StandardFonts.TimesRomanItalic);
+  const small = await doc.embedFont(StandardFonts.Helvetica);
+  const image = options.image
+    ? options.image.format === 'png'
+      ? await doc.embedPng(options.image.bytes)
+      : await doc.embedJpg(options.image.bytes)
+    : null;
+  const stamp = new Date().toISOString().slice(0, 10);
+  for (const n of options.pages) {
+    const page = all[n - 1];
+    if (!page) throw new RangeError(`Page ${n} is outside 1..${all.length}.`);
+    const { width, height } = page.getSize();
+    const margin = 36;
+    let boxW: number;
+    let boxH: number;
+    if (image) {
+      const scale = Math.min(160 / image.width, 60 / image.height);
+      boxW = image.width * scale;
+      boxH = image.height * scale;
+    } else {
+      const size = 24;
+      boxW = font.widthOfTextAtSize(label, size);
+      boxH = size;
+    }
+    const dateH = options.addDate ? 12 : 0;
+    const x = options.position.endsWith('left') ? margin : width - margin - boxW;
+    const baseY = options.position.startsWith('top') ? height - margin - boxH - dateH : margin + dateH;
+    if (image) page.drawImage(image, { x, y: baseY, width: boxW, height: boxH });
+    else page.drawText(label, { x, y: baseY, size: boxH, font, color: rgb(0.05, 0.1, 0.4) });
+    if (options.addDate) {
+      page.drawText(stamp, { x, y: baseY - 12, size: 9, font: small, color: rgb(0.3, 0.3, 0.3) });
+    }
+  }
+  return doc.save({ useObjectStreams: true });
+}

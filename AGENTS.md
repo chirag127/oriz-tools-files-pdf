@@ -1,6 +1,6 @@
 # oriz-pdf
 
-Free browser-only PDF tools at `oriz.in/pdf/`. Astro static site with React islands and
+Free browser-only PDF tools at `oriz.in/tools/files/pdf/`. Astro static site with React islands and
 shadcn/ui (default look). Files never leave the device.
 
 ## Commands

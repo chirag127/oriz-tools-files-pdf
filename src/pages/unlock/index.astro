@@ -1,0 +1,11 @@
+---
+import UnlockTool from '../../components/tools/UnlockTool';
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import { getPdfTool } from '../../lib/tools';
+
+const tool = getPdfTool('unlock');
+---
+
+<ToolLayout tool={tool}>
+  <UnlockTool client:load />
+</ToolLayout>

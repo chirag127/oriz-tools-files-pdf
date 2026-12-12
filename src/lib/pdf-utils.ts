@@ -125,3 +125,34 @@ export function describeFileError(error: unknown, fileName?: string): string {
   }
   return `${prefix}Something went wrong: ${message}`;
 }
+
+export interface TextItemLike {
+  readonly str: string;
+  readonly hasEOL?: boolean;
+}
+
+/** Joins pdf.js text items into plain text. Items marked hasEOL end a line. */
+export function joinTextItems(items: readonly TextItemLike[]): string {
+  let out = '';
+  for (const item of items) {
+    out += item.str;
+    if (item.hasEOL) out += '\n';
+  }
+  return out
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+/** Error text for Unlock PDF, where a password problem means the typed password is wrong. */
+export function describeUnlockError(error: unknown, fileName?: string): string {
+  const message = error instanceof Error ? error.message : String(error);
+  const prefix = fileName ? `${fileName}: ` : '';
+  if (/password incorrect|incorrect password|wrong password/i.test(message)) {
+    return `${prefix}The password is not correct. Check the spelling and try again.`;
+  }
+  if (/encrypt|password/i.test(message)) {
+    return `${prefix}This PDF could not be unlocked with that password.`;
+  }
+  return describeFileError(error, fileName);
+}
