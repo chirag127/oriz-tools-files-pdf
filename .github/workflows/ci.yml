@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+defaults:
+  run:
+    working-directory: site
+
 permissions:
   contents: read
 
@@ -18,6 +22,7 @@ jobs:
         with:
           node-version: '26'
           cache: npm
+          cache-dependency-path: site/package-lock.json
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
@@ -31,7 +36,7 @@ jobs:
         if: success() && github.event_name == 'push'
         with:
           name: dist-worker
-          path: dist-worker
+          path: site/dist-worker
           retention-days: 3
 
   deploy-preview:
@@ -45,11 +50,12 @@ jobs:
         with:
           node-version: '26'
           cache: npm
+          cache-dependency-path: site/package-lock.json
       - run: npm ci
       - uses: actions/download-artifact@v8
         with:
           name: dist-worker
-          path: dist-worker
+          path: site/dist-worker
       - name: Deploy to workers.dev preview
         run: npx wrangler deploy
         env:
