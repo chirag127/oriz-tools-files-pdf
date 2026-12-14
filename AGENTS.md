@@ -7,14 +7,14 @@ shadcn/ui (default look). Files never leave the device.
 
 | Job | Command | Healthy output |
 | --- | --- | --- |
-| Install | `npm ci` | `added N packages` |
-| Build | `npm run build` | `dist-worker OK: 74/18000 files, 0 oversized, 0 .map leaks` |
-| Typecheck | `npm run typecheck` | `0 errors, 0 warnings, 0 hints` |
-| Lint | `npm run lint` | `Checked 23 files ... No fixes applied.` |
-| Unit tests | `npm test` | `Tests 23 passed (23)` |
-| E2E tests | `npm run test:e2e` (after build) | `6 passed` |
-| Speed budget | `npm run check:budget` (after build) | `Budget OK (limit 100 KB gzip per page)` |
-| Deploy preview | `npm run deploy` | `https://oriz-pdf.<subdomain>.workers.dev` |
+| Install | `pnpm install --frozen-lockfile` | `added N packages` |
+| Build | `pnpm build` | `dist-worker OK: 74/18000 files, 0 oversized, 0 .map leaks` |
+| Typecheck | `pnpm typecheck` | `0 errors, 0 warnings, 0 hints` |
+| Lint | `pnpm lint` | `Checked 23 files ... No fixes applied.` |
+| Unit tests | `pnpm test` | `Tests 23 passed (23)` |
+| E2E tests | `pnpm test:e2e` (after build) | `6 passed` |
+| Speed budget | `pnpm check:budget` (after build) | `Budget OK (limit 100 KB gzip per page)` |
+| Deploy preview | `pnpm run deploy` | `https://oriz-pdf.<subdomain>.workers.dev` |
 
 ## Layout
 

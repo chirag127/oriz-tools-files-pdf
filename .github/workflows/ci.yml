@@ -18,20 +18,23 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: site/package.json
       - uses: actions/setup-node@v7
         with:
           node-version: '26'
-          cache: npm
-          cache-dependency-path: site/package-lock.json
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm test
-      - run: npm run build
+          cache: pnpm
+          cache-dependency-path: site/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build
       - name: Speed budget (100 KB gzip JS per page)
-        run: npm run check:budget
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+        run: pnpm check:budget
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
       - uses: actions/upload-artifact@v7
         if: success() && github.event_name == 'push'
         with:
@@ -46,18 +49,21 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: site/package.json
       - uses: actions/setup-node@v7
         with:
           node-version: '26'
-          cache: npm
-          cache-dependency-path: site/package-lock.json
-      - run: npm ci
+          cache: pnpm
+          cache-dependency-path: site/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
       - uses: actions/download-artifact@v8
         with:
           name: dist-worker
           path: site/dist-worker
       - name: Deploy to workers.dev preview
-        run: npx wrangler deploy
+        run: pnpm exec wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
