@@ -31,4 +31,4 @@ npm run test:e2e
 
 ## License
 
-MIT
+AGPL-3.0-or-later

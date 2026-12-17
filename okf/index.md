@@ -2,7 +2,7 @@
 okf_version: "0.3"
 title: oriz-pdf knowledge
 description: Durable notes for the Oriz PDF tools served at oriz.in/tools/files/pdf/.
-license: MIT
+license: "AGPL-3.0-or-later"
 ---
 
 # oriz-pdf knowledge

@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "description": "Free PDF tools that run in your browser: merge, split, compress and convert PDFs. Served at oriz.in/tools/files/pdf/.",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "packageManager": "pnpm@12.28.0",
   "engines": {
