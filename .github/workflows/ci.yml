@@ -33,6 +33,8 @@ jobs:
       - run: pnpm build
       - name: Speed budget (100 KB gzip JS per page)
         run: pnpm check:budget
+      - name: No GA4, trackers, ads or consent banner in built output
+        run: pnpm check:trackers
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
       - uses: actions/upload-artifact@v7

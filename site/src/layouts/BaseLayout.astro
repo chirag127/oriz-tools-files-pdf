@@ -5,9 +5,6 @@ import Header from '@chirag127/oriz-shell/Header.astro';
 import Sidebar from '@chirag127/oriz-shell/Sidebar.astro';
 import { pwaInfo } from 'virtual:pwa-info';
 import '../styles/globals.css';
-import AdSlot from '../components/AdSlot.astro';
-import AnalyticsHead from '../components/AnalyticsHead.astro';
-import ConsentBanner from '../components/ConsentBanner.astro';
 import { type NavItem, PDF_TOOLS, SITE } from '../lib/tools';
 
 export interface Props {
@@ -54,12 +51,10 @@ const more: NavItem[] = [
     <link rel="apple-touch-icon" href={`${base}icons/pwa-192.png`} />
     <link rel="sitemap" href={`${base}sitemap-index.xml`} />
     {pwaInfo && <Fragment set:html={pwaInfo.webManifest.linkTag} />}
-    <AnalyticsHead />
   </Fragment>
   <Header slot="header" name="Oriz PDF" homeHref="/tools/files/pdf/" section="PDF" nav={nav} tools={tools} allLabel="All PDF tools" />
   <Sidebar slot="sidebar" items={[...nav, ...tools]} label="PDF tools" />
   <slot />
-  <AdSlot slot="after-main" />
   <Footer
     slot="footer"
     name="Oriz PDF"
@@ -72,7 +67,6 @@ const more: NavItem[] = [
     credit="PDF.js (Apache-2.0) and pdf-lib (MIT) power the tools."
   />
   <Fragment slot="body-end">
-    <ConsentBanner />
     <script>
       import { registerSW } from 'virtual:pwa-register';
 

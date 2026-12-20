@@ -14,13 +14,13 @@ shadcn/ui (default look). Files never leave the device.
 | Unit tests | `pnpm test` | `Tests 23 passed (23)` |
 | E2E tests | `pnpm test:e2e` (after build) | `6 passed` |
 | Speed budget | `pnpm check:budget` (after build) | `Budget OK (limit 100 KB gzip per page)` |
+| No trackers | `pnpm check:trackers` (after build) | `Tracker check OK: 0 hits ...` |
 | Deploy preview | `pnpm run deploy` | `https://oriz-pdf.<subdomain>.workers.dev` |
 
 ## Layout
 
 - `src/lib/`: pure processing (`pdf-ops.ts`, `pdf-utils.ts`, `options.ts`, `image-utils.ts`),
-  browser-only helpers (`browser.ts`), tool catalogue with how-to steps and FAQs (`tools.ts`),
-  consent loaders (`consent.ts`).
+  browser-only helpers (`browser.ts`), tool catalogue with how-to steps and FAQs (`tools.ts`).
 - `src/components/tools/`: one React island per tool. `src/components/ui/`: shadcn components (not linted).
 - `src/pages/<tool>/index.astro`: each page = tool, how-to, FAQ, related tools, HowTo/FAQ JSON-LD.
 - `scripts/`: pdf.js asset copy, postbuild layout for the Worker, budget check, icon generator.
@@ -28,6 +28,8 @@ shadcn/ui (default look). Files never leave the device.
 
 ## Rules
 
+- No GA4, Clarity, PostHog, AdSense or consent banner (owner 2026-12-20). Cloudflare Web Analytics is
+  added at deploy time by oriz-site, so the site loads no analytics itself.
 - Heavy libraries (pdf-lib, pdf.js, fflate) load only via `import()`; keep each page under 100 KB gzip JS.
 - Only permissive licenses (MIT, Apache-2.0, BSD, ISC, MPL). No AGPL or GPL code.
 - Deploy to workers.dev only. Do not add routes on oriz.in until the owner switches the domain.

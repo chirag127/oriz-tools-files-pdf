@@ -14,7 +14,8 @@ license: "AGPL-3.0-or-later"
 - Serving: `scripts/postbuild.ts` copies `dist/` to `dist-worker/tools/files/pdf/`, so the workers.dev preview
   uses the same `/tools/files/pdf/` paths as the future `oriz.in/tools/files/pdf/*` route. No route on oriz.in yet
   (oriz.in is still the old Pages project `oriz-app`).
-- Analytics: Cloudflare Web Analytics always (cookieless); GA4 and Clarity after consent;
-  PostHog only on tool pages after consent. Ads off unless `PUBLIC_ADS_ENABLED=true`,
-  lazy-loaded below the main content, skipped on Save-Data and 2G.
+- Analytics (owner decision 2026-12-20): Cloudflare Web Analytics only, added at deploy time by
+  oriz-site `scripts/deploy.mjs`. The site itself loads no analytics, ads or consent banner: no GA4,
+  Clarity, PostHog or AdSense. `pnpm check:trackers` (after build) and `tests/unit/no-trackers.test.ts`
+  guard this.
 - Commands and folder contract: `../AGENTS.md`.
