@@ -5,9 +5,16 @@ on:
     branches: [main]
   pull_request:
 
+# site/package.json links the kit with file:../../../../oriz-misc/subs/oriz-kit/packages/...
+# CI mirrors the oriz-site tree so that path exists: this repo at subs/oriz-tools/subs/oriz-tools-files-pdf,
+# the kit at subs/oriz-misc/subs/oriz-kit. Without the kit folder, pnpm stops with ERR_PNPM_OUTDATED_LOCKFILE.
+env:
+  REPO_DIR: subs/oriz-tools/subs/oriz-tools-files-pdf
+  KIT_DIR: subs/oriz-misc/subs/oriz-kit
+
 defaults:
   run:
-    working-directory: site
+    working-directory: subs/oriz-tools/subs/oriz-tools-files-pdf/site
 
 permissions:
   contents: read
@@ -15,55 +22,80 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
+        with:
+          path: ${{ env.REPO_DIR }}
+      - uses: actions/checkout@v7
+        with:
+          repository: chirag127/oriz-kit
+          path: ${{ env.KIT_DIR }}
+          persist-credentials: false
       - uses: pnpm/action-setup@v4
         with:
-          package_json_file: site/package.json
+          package_json_file: ${{ env.REPO_DIR }}/site/package.json
       - uses: actions/setup-node@v7
         with:
           node-version: '26'
-          cache: pnpm
-          cache-dependency-path: site/pnpm-lock.yaml
+      # The kit ships built JS in dist/ (not in git), so build it. The kit root (oriz-kit) holds typescript.
+      - name: Build the kit packages
+        working-directory: ${{ env.KIT_DIR }}
+        run: |
+          pnpm install --frozen-lockfile --filter oriz-kit --filter "@chirag127/oriz-shell..." --filter "@chirag127/oriz-design..."
+          pnpm --filter @chirag127/oriz-shell build
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
+        env:
+          ORIZ_PATH_PREFIX: tools/files/pdf
       - name: Speed budget (100 KB gzip JS per page)
         run: pnpm check:budget
       - name: No GA4, trackers, ads or consent banner in built output
         run: pnpm check:trackers
+      - name: Kit shell (header, sidebar, frame, cards, AGPL footer) on every page
+        run: pnpm check:shell
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
       - uses: actions/upload-artifact@v7
         if: success() && github.event_name == 'push'
         with:
           name: dist-worker
-          path: site/dist-worker
+          path: ${{ env.REPO_DIR }}/site/dist-worker
           retention-days: 3
 
   deploy-preview:
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          path: ${{ env.REPO_DIR }}
+      - uses: actions/checkout@v7
+        with:
+          repository: chirag127/oriz-kit
+          path: ${{ env.KIT_DIR }}
+          persist-credentials: false
       - uses: pnpm/action-setup@v4
         with:
-          package_json_file: site/package.json
+          package_json_file: ${{ env.REPO_DIR }}/site/package.json
       - uses: actions/setup-node@v7
         with:
           node-version: '26'
-          cache: pnpm
-          cache-dependency-path: site/pnpm-lock.yaml
+      - name: Build the kit packages
+        working-directory: ${{ env.KIT_DIR }}
+        run: |
+          pnpm install --frozen-lockfile --filter oriz-kit --filter "@chirag127/oriz-shell..." --filter "@chirag127/oriz-design..."
+          pnpm --filter @chirag127/oriz-shell build
       - run: pnpm install --frozen-lockfile
       - uses: actions/download-artifact@v8
         with:
           name: dist-worker
-          path: site/dist-worker
+          path: ${{ env.REPO_DIR }}/site/dist-worker
       - name: Deploy to workers.dev preview
         run: pnpm exec wrangler deploy
         env:

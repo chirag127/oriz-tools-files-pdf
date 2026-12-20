@@ -1,28 +1,9 @@
 ---
+import CardGrid from '@chirag127/oriz-shell/CardGrid.astro';
 import { BadgeCheckIcon, ChevronDownIcon, Code2Icon, ShieldCheckIcon, WifiOffIcon, ZapIcon } from 'lucide-react';
-import HomeTools from '../components/HomeTools';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { buildFaqJsonLd, PDF_TOOLS, SITE } from '../lib/tools';
-
-const meta = {
-  merge: { category: 'Organize', keywords: 'join combine' },
-  split: { category: 'Organize', keywords: 'extract pages cut separate' },
-  compress: { category: 'Optimize', keywords: 'shrink reduce size smaller' },
-  'pdf-to-images': { category: 'Convert', keywords: 'png jpg jpeg webp export' },
-  'images-to-pdf': { category: 'Convert', keywords: 'photo scan jpg png create' },
-  rotate: { category: 'Organize', keywords: 'turn flip landscape portrait' },
-  'delete-pages': { category: 'Organize', keywords: 'remove pages drop' },
-  'extract-pages': { category: 'Organize', keywords: 'pull select keep pages' },
-  reorder: { category: 'Organize', keywords: 'sort rearrange order move' },
-  'page-numbers': { category: 'Edit', keywords: 'number footer paginate' },
-  watermark: { category: 'Edit', keywords: 'stamp confidential draft text' },
-  protect: { category: 'Secure', keywords: 'password encrypt lock aes' },
-  unlock: { category: 'Secure', keywords: 'password decrypt remove open' },
-  sign: { category: 'Edit', keywords: 'signature autograph name sign' },
-  metadata: { category: 'Edit', keywords: 'title author properties info keywords' },
-  'pdf-to-text': { category: 'Convert', keywords: 'extract txt copy text ocr' },
-} as const;
-const homeTools = PDF_TOOLS.map((t) => ({ slug: t.slug, name: t.name, tagline: t.tagline, href: t.href, icon: t.icon, ...meta[t.slug] }));
+import { toolCards } from '../lib/tool-cards';
+import { buildFaqJsonLd, getToolGroups, PDF_TOOLS, SITE } from '../lib/tools';
 
 const faqs = [
   {
@@ -43,7 +24,7 @@ const faqs = [
   { question: 'Which browsers work?', answer: 'Current versions of Chrome, Edge, Firefox and Safari on desktop and mobile.' },
   { question: 'Do the tools lower quality?', answer: 'Merge, split and lossless compress copy pages without re-encoding. Only strong compression and PDF to Images turn pages into pictures.' },
   { question: 'Can I process many files at once?', answer: 'Yes. Merge and Images to PDF accept many files, and Split and PDF to Images can download all results as one ZIP.' },
-  { question: 'Is the code open source?', answer: 'Yes. Oriz PDF is MIT licensed and its code is public on GitHub.' },
+  { question: 'Is the code open source?', answer: 'Yes. Oriz PDF is free software under AGPL-3.0-or-later, and its code is public on GitHub.' },
 ];
 
 const site = Astro.site ?? new URL(SITE.url);
@@ -82,13 +63,22 @@ const breadcrumbs = [
       <li class="flex items-center gap-2"><ShieldCheckIcon className="size-5 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />Never uploaded</li>
       <li class="flex items-center gap-2"><BadgeCheckIcon className="size-5 text-blue-700 dark:text-blue-300" aria-hidden="true" />Free, no sign-up</li>
       <li class="flex items-center gap-2"><WifiOffIcon className="size-5 text-amber-800 dark:text-amber-300" aria-hidden="true" />Works offline</li>
-      <li class="flex items-center gap-2"><Code2Icon className="size-5" aria-hidden="true" />Open source (MIT)</li>
+      <li class="flex items-center gap-2"><Code2Icon className="size-5" aria-hidden="true" />Open source</li>
     </ul>
   </section>
 
-  <section aria-labelledby="tools-heading" class="mt-4">
+  <section aria-labelledby="tools-heading" class="mt-6 space-y-8">
     <h2 id="tools-heading" class="sr-only">All PDF tools</h2>
-    <HomeTools client:load tools={homeTools} />
+    {
+      getToolGroups().map((group) => (
+        <section aria-labelledby={`cat-${group.label}`} class="space-y-3">
+          <h3 id={`cat-${group.label}`} class="text-sm font-semibold text-muted-foreground">
+            {group.label} <span class="font-normal">({group.tools.length})</span>
+          </h3>
+          <CardGrid items={toolCards(group.tools)} label={`${group.label} tools`} />
+        </section>
+      ))
+    }
   </section>
 
   <section aria-labelledby="why-heading" class="mt-16 space-y-6 rounded-2xl bg-muted/40 p-6 sm:p-8">

@@ -814,6 +814,39 @@ export function getRelatedTools(slug: PdfToolDef['slug']): readonly PdfToolDef[]
   return PDF_TOOLS.filter((tool) => tool.slug !== slug);
 }
 
+export const TOOL_CATEGORIES = ['Organize', 'Optimize', 'Convert', 'Edit', 'Secure'] as const;
+export type ToolCategory = (typeof TOOL_CATEGORIES)[number];
+
+export const TOOL_CATEGORY: Readonly<Record<PdfToolDef['slug'], ToolCategory>> = {
+  merge: 'Organize',
+  split: 'Organize',
+  rotate: 'Organize',
+  'delete-pages': 'Organize',
+  'extract-pages': 'Organize',
+  reorder: 'Organize',
+  compress: 'Optimize',
+  'pdf-to-images': 'Convert',
+  'images-to-pdf': 'Convert',
+  'pdf-to-text': 'Convert',
+  'page-numbers': 'Edit',
+  watermark: 'Edit',
+  sign: 'Edit',
+  metadata: 'Edit',
+  protect: 'Secure',
+  unlock: 'Secure',
+};
+
+/** Tools grouped by category, in catalogue order. Used by the sidebar and the home page. */
+export function getToolGroups(): readonly {
+  readonly label: ToolCategory;
+  readonly tools: readonly PdfToolDef[];
+}[] {
+  return TOOL_CATEGORIES.map((label) => ({
+    label,
+    tools: PDF_TOOLS.filter((tool) => TOOL_CATEGORY[tool.slug] === label),
+  })).filter((group) => group.tools.length > 0);
+}
+
 export function buildHowToJsonLd(tool: PdfToolDef, pageUrl: string): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',

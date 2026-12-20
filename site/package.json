@@ -20,6 +20,7 @@
     "test:e2e": "playwright test",
     "check:budget": "node scripts/check-budget.ts",
     "check:trackers": "node scripts/check-no-trackers.ts",
+    "check:shell": "node scripts/check-shell.ts",
     "check": "npm run typecheck && npm run lint && npm test",
     "icons": "node scripts/make-icons.ts",
     "deploy": "wrangler deploy"

@@ -1,11 +1,8 @@
 ---
-import Base from '@chirag127/oriz-shell/BaseLayout.astro';
-import Footer from '@chirag127/oriz-shell/Footer.astro';
-import Header from '@chirag127/oriz-shell/Header.astro';
-import Sidebar from '@chirag127/oriz-shell/Sidebar.astro';
+import PageFrame from '@chirag127/oriz-shell/PageFrame.astro';
 import { pwaInfo } from 'virtual:pwa-info';
 import '../styles/globals.css';
-import { type NavItem, PDF_TOOLS, SITE } from '../lib/tools';
+import { getToolGroups, type NavItem, PDF_TOOLS, SITE } from '../lib/tools';
 
 export interface Props {
   title: string;
@@ -18,20 +15,42 @@ export interface Props {
 
 const { title, description, jsonLd = [], breadcrumbs = [], isAppPage = false, noindex = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const site = Astro.site ?? new URL(SITE.url);
-const ogImage = new URL(SITE.defaultOgImage, site).href;
 const fullTitle = title === SITE.name ? `${SITE.name}: ${SITE.tagline}` : `${title} | ${SITE.name}`;
+const home = '/tools/files/pdf/';
 const tools: NavItem[] = PDF_TOOLS.map((t) => ({ label: t.name, href: t.href }));
-const nav: NavItem[] = [{ label: 'All tools', href: '/tools/files/pdf/' }];
-const more: NavItem[] = [
-  { label: 'Source code (MIT)', href: 'https://github.com/chirag127/oriz-tools-files-pdf' },
-  { label: 'llms.txt', href: '/tools/files/pdf/llms.txt' },
+// Header: section home, then the three most used tools. Every other tool sits under "More tools".
+const nav: NavItem[] = [
+  { label: 'PDF tools', href: home },
+  ...PDF_TOOLS.filter((t) => ['merge', 'split', 'compress'].includes(t.slug)).map((t) => ({
+    label: t.shortName,
+    href: t.href,
+  })),
+];
+const about: NavItem[] = [
   { label: 'Privacy policy (PDF)', href: '/tools/files/pdf/privacy/' },
   { label: 'Terms of use (PDF)', href: '/tools/files/pdf/terms/' },
 ];
+const sidebar = {
+  label: 'PDF tools',
+  items: [{ label: 'All PDF tools', href: home }],
+  groups: [
+    ...getToolGroups().map((g) => ({
+      label: g.label,
+      items: g.tools.map((t) => ({ label: t.name, href: t.href })),
+      collapsible: true,
+      open: true,
+    })),
+    { label: 'About', items: about },
+  ],
+};
+const more: NavItem[] = [
+  { label: 'Source code', href: 'https://github.com/chirag127/oriz-tools-files-pdf' },
+  { label: 'llms.txt', href: '/tools/files/pdf/llms.txt' },
+  ...about,
+];
 ---
 
-<Base
+<PageFrame
   title={fullTitle}
   description={description}
   siteName={SITE.name}
@@ -40,32 +59,31 @@ const more: NavItem[] = [
   breadcrumbs={breadcrumbs}
   isAppPage={isAppPage}
   noindex={noindex}
+  ogImage={SITE.defaultOgImage}
+  header={{ name: 'Oriz PDF', homeHref: home, section: 'PDF', nav, tools, allLabel: 'All PDF tools' }}
+  sidebar={sidebar}
+  footer={{
+    name: 'Oriz PDF',
+    blurb: 'Free PDF tools that run in your browser. Your files stay on your device.',
+    sectionTitle: 'PDF',
+    links: nav,
+    toolsTitle: 'PDF tools',
+    tools,
+    more,
+    credit: 'PDF.js and pdf-lib power the tools.',
+    sourceHref: 'https://github.com/chirag127/oriz-tools-files-pdf',
+  }}
 >
   <Fragment slot="head">
     <meta property="og:locale" content={SITE.locale} />
-    <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={`${base}icons/pwa-192.png`} />
     <link rel="sitemap" href={`${base}sitemap-index.xml`} />
     {pwaInfo && <Fragment set:html={pwaInfo.webManifest.linkTag} />}
   </Fragment>
-  <Header slot="header" name="Oriz PDF" homeHref="/tools/files/pdf/" section="PDF" nav={nav} tools={tools} allLabel="All PDF tools" />
-  <Sidebar slot="sidebar" items={[...nav, ...tools]} label="PDF tools" />
   <slot />
-  <Footer
-    slot="footer"
-    name="Oriz PDF"
-    blurb="Free PDF tools that run in your browser. Your files stay on your device."
-    sectionTitle="PDF"
-    links={nav}
-    toolsTitle="PDF tools"
-    tools={tools}
-    more={more}
-    credit="PDF.js (Apache-2.0) and pdf-lib (MIT) power the tools."
-  />
   <Fragment slot="body-end">
     <script>
       import { registerSW } from 'virtual:pwa-register';
@@ -73,4 +91,4 @@ const more: NavItem[] = [
       registerSW({ immediate: true });
     </script>
   </Fragment>
-</Base>
+</PageFrame>

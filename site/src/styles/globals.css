@@ -1,6 +1,2 @@
 @import '@chirag127/oriz-design/globals.css';
-@source '../../node_modules/@chirag127/oriz-shell/src';
-
-html {
-  font-size: 18px;
-}
+@import '@chirag127/oriz-shell/shell.css';
