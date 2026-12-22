@@ -1,8 +1,9 @@
 ---
 type: Reference
-description: Why oriz-pdf is built on permissive PDF libraries instead of forking an existing browser PDF toolkit.
+title: "PDF toolkit decision (decision r18, round 7 q23 to q27)"
+description: "Why oriz-pdf is built on permissive PDF libraries instead of forking an existing browser PDF toolkit."
 tags: [pdf, licensing, architecture, decision]
-generated: { by: claude, at: 2026-12-10 }
+generated: { by: "omp/gemini-4-carbon", at: "2026-12-22T20:00:00Z" }
 sources:
   - id: gh-api
     resource: https://api.github.com/repos/
