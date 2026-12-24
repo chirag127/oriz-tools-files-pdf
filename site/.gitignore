@@ -8,6 +8,7 @@ dist/
 .env.*
 !.env.example
 dist-worker/
+.dist-worker-*/
 public/pdfjs/
 test-results/
 playwright-report/

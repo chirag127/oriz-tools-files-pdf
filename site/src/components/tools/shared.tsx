@@ -44,14 +44,14 @@ export function FileDrop({
       onDragLeave={() => setDragging(false)}
       onDrop={handleDrop}
       className={cn(
-        'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-input bg-muted/40 px-6 py-10 text-center transition-colors hover:bg-muted focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50',
+        'flex w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-input bg-muted/40 px-4 py-8 text-center transition-colors hover:bg-muted focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 motion-reduce:transition-none sm:px-6 sm:py-10',
         dragging && 'border-primary bg-muted',
         disabled && 'pointer-events-none opacity-60',
       )}
     >
       <UploadIcon className="size-8 text-muted-foreground" aria-hidden="true" />
-      <span className="text-base font-medium">{label}</span>
-      <span className="text-sm text-muted-foreground">{hint}</span>
+      <span className="max-w-full text-base font-medium break-words">{label}</span>
+      <span className="max-w-full text-sm leading-relaxed break-words text-muted-foreground">{hint}</span>
       <input
         id={id}
         type="file"
@@ -78,7 +78,7 @@ interface ToolMessagesProps {
 
 export function ToolMessages({ error, status, progress }: ToolMessagesProps) {
   return (
-    <div className="space-y-3">
+    <div className="min-w-0 space-y-3 break-words">
       {error && (
         <Alert variant="destructive">
           <CircleAlertIcon aria-hidden="true" />

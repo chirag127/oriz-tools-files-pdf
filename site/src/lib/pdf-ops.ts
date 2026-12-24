@@ -1,5 +1,6 @@
 // Isomorphic PDF manipulation powered by @cantoo/pdf-lib (MIT) and fflate (MIT).
 // Heavy libraries are loaded dynamically so initial page JS stays small (<100 KB budget).
+import type { PDFDocument } from '@cantoo/pdf-lib';
 import { A4_LANDSCAPE, A4_PORTRAIT, LETTER_PORTRAIT, placeOnPage, type Size } from './image-utils';
 
 export type PdfPageSizeMode = 'a4-portrait' | 'a4-landscape' | 'letter-portrait' | 'fit-image';
@@ -77,6 +78,20 @@ export async function splitPdfBytes(
   return outputs;
 }
 
+/** Copies document info without replacing the source's dates or keyword text. */
+export function copyPdfMetadata(source: PDFDocument, target: PDFDocument): void {
+  target.setTitle(source.getTitle() ?? '');
+  target.setAuthor(source.getAuthor() ?? '');
+  target.setSubject(source.getSubject() ?? '');
+  target.setKeywords([source.getKeywords() ?? '']);
+  target.setCreator(source.getCreator() ?? '');
+  target.setProducer(source.getProducer() ?? '');
+  const created = source.getCreationDate();
+  const modified = source.getModificationDate();
+  if (created) target.setCreationDate(created);
+  if (modified) target.setModificationDate(modified);
+}
+
 /**
  * Lossless structural compression: copies pages into a fresh PDF with object streams enabled
  * and optionally clears metadata fields. Preserves vector text and searchability.
@@ -86,8 +101,8 @@ export async function compressPdfLosslessBytes(
   options: CompressLosslessOptions = { stripMetadata: true },
 ): Promise<Uint8Array> {
   const { PDFDocument } = await loadPdfLib();
-  const source = await PDFDocument.load(bytes);
-  const clean = await PDFDocument.create();
+  const source = await PDFDocument.load(bytes, { updateMetadata: false });
+  const clean = await PDFDocument.create({ updateMetadata: false });
   const pages = await clean.copyPages(source, source.getPageIndices());
   for (const page of pages) {
     clean.addPage(page);
@@ -99,6 +114,8 @@ export async function compressPdfLosslessBytes(
     clean.setKeywords([]);
     clean.setProducer('');
     clean.setCreator('');
+  } else {
+    copyPdfMetadata(source, clean);
   }
   return clean.save({ useObjectStreams: true });
 }
@@ -148,11 +165,18 @@ export async function createZipBytes(entries: readonly ZipEntryInput[]): Promise
   }
   const { zipSync } = await import('fflate');
   const seen = new Map<string, number>();
-  const files: Record<string, [Uint8Array, { level: 0 }]> = {};
+  const reserved = new Set(entries.map((entry) => entry.name));
+  const files: Record<string, [Uint8Array, { level: 0 }]> = Object.create(null);
   for (const entry of entries) {
-    const count = seen.get(entry.name) ?? 0;
-    seen.set(entry.name, count + 1);
-    const uniqueName = count === 0 ? entry.name : deduplicateName(entry.name, count);
+    let count = seen.get(entry.name) ?? 0;
+    let uniqueName = entry.name;
+    if (Object.hasOwn(files, uniqueName)) {
+      do {
+        count += 1;
+        uniqueName = deduplicateName(entry.name, count);
+      } while (reserved.has(uniqueName) || Object.hasOwn(files, uniqueName));
+    }
+    seen.set(entry.name, count);
     files[uniqueName] = [entry.bytes, { level: 0 }];
   }
   return zipSync(files);

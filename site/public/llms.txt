@@ -17,4 +17,4 @@
 
 ## Source
 
-- [GitHub repository (AGPL-3.0-or-later)](https://github.com/chirag127/oriz-tools-files-pdf)
+- [GitHub repository (MIT)](https://github.com/chirag127/oriz-tools-files-pdf)

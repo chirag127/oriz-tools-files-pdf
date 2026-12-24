@@ -1,4 +1,5 @@
 // Browser-only helpers for downloading files, decoding images, and rendering PDF pages with pdf.js.
+import { copyPdfMetadata } from './pdf-ops';
 import { baseName, joinTextItems, parsePageRanges } from './pdf-utils';
 
 export function downloadBytes(bytes: Uint8Array, fileName: string, mimeType: string): void {
@@ -189,7 +190,12 @@ export async function compressPdfRasterBytes(
   const doc = await loadingTask.promise;
 
   try {
-    const outPdf = await PDFDocument.create();
+    const outPdf = await PDFDocument.create({ updateMetadata: false });
+    if (!options.stripMetadata) {
+      // pdf.js takes ownership of its input buffer; read a fresh one only when needed.
+      const source = await PDFDocument.load(await file.arrayBuffer(), { updateMetadata: false });
+      copyPdfMetadata(source, outPdf);
+    }
     for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber += 1) {
       options.onProgress?.(pageNumber, doc.numPages);
       const page = await doc.getPage(pageNumber);

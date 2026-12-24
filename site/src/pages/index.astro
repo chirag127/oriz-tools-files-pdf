@@ -24,7 +24,7 @@ const faqs = [
   { question: 'Which browsers work?', answer: 'Current versions of Chrome, Edge, Firefox and Safari on desktop and mobile.' },
   { question: 'Do the tools lower quality?', answer: 'Merge, split and lossless compress copy pages without re-encoding. Only strong compression and PDF to Images turn pages into pictures.' },
   { question: 'Can I process many files at once?', answer: 'Yes. Merge and Images to PDF accept many files, and Split and PDF to Images can download all results as one ZIP.' },
-  { question: 'Is the code open source?', answer: 'Yes. Oriz PDF is free software under AGPL-3.0-or-later, and its code is public on GitHub.' },
+  { question: 'Is the code open source?', answer: 'Yes. Oriz PDF is free software under MIT, and its code is public on GitHub.' },
 ];
 
 const site = Astro.site ?? new URL(SITE.url);
@@ -55,15 +55,15 @@ const breadcrumbs = [
   breadcrumbs={breadcrumbs}
 >
   <section class="space-y-3 py-2">
-    <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Free PDF tools, right in your browser</h1>
-    <p class="max-w-2xl text-lg text-muted-foreground">
+    <h1 class="text-3xl font-bold tracking-tight text-balance sm:text-4xl">Free PDF tools, right in your browser</h1>
+    <p class="max-w-2xl text-lg leading-relaxed text-pretty text-muted-foreground">
       Merge, split, rotate, number, watermark, sign, protect, unlock, compress and convert PDFs without uploading them anywhere. No sign-up, no watermark, no limits.
     </p>
     <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium" aria-label="Why Oriz PDF">
-      <li class="flex items-center gap-2"><ShieldCheckIcon className="size-5 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />Never uploaded</li>
-      <li class="flex items-center gap-2"><BadgeCheckIcon className="size-5 text-blue-700 dark:text-blue-300" aria-hidden="true" />Free, no sign-up</li>
-      <li class="flex items-center gap-2"><WifiOffIcon className="size-5 text-amber-800 dark:text-amber-300" aria-hidden="true" />Works offline</li>
-      <li class="flex items-center gap-2"><Code2Icon className="size-5" aria-hidden="true" />Open source</li>
+      <li class="flex items-center gap-2"><ShieldCheckIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />Never uploaded</li>
+      <li class="flex items-center gap-2"><BadgeCheckIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />Free, no sign-up</li>
+      <li class="flex items-center gap-2"><WifiOffIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />Works offline</li>
+      <li class="flex items-center gap-2"><Code2Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />Open source</li>
     </ul>
   </section>
 
@@ -95,12 +95,12 @@ const breadcrumbs = [
     <div class="divide-y rounded-lg border">
       {
         faqs.map((faq) => (
-          <details class="group px-4">
+          <details class="group px-4 break-words">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-base font-medium [&::-webkit-details-marker]:hidden focus-visible:rounded focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
               {faq.question}
-              <ChevronDownIcon className="size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+              <ChevronDownIcon className="size-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
             </summary>
-            <p class="pb-4 text-base leading-relaxed text-foreground/80">{faq.answer}</p>
+            <p class="max-w-prose pb-4 text-base leading-relaxed text-foreground/80">{faq.answer}</p>
           </details>
         ))
       }

@@ -105,9 +105,25 @@ describe('compress (lossless)', () => {
     expect(doc.getAuthor() ?? '').toBe('');
   });
   it('keeps metadata when asked', async () => {
-    const out = await compressPdfLosslessBytes(await makePdf(1, 200, 'Kept'), { stripMetadata: false });
-    expect(out.byteLength).toBeGreaterThan(0);
-    expect(await getPdfPageCount(out)).toBe(1);
+    const source = await PDFDocument.load(await makePdf(1, 200, 'Kept'), { updateMetadata: false });
+    source.setSubject('Test subject');
+    source.setKeywords(['alpha', 'beta']);
+    source.setCreator('Fixture creator');
+    source.setProducer('Fixture producer');
+    const date = new Date('2020-01-02T03:04:05Z');
+    source.setCreationDate(date);
+    source.setModificationDate(date);
+    const out = await compressPdfLosslessBytes(await source.save(), { stripMetadata: false });
+    const doc = await PDFDocument.load(out, { updateMetadata: false });
+    expect(doc.getPageCount()).toBe(1);
+    expect(doc.getTitle()).toBe('Kept');
+    expect(doc.getAuthor()).toBe('Someone');
+    expect(doc.getSubject()).toBe('Test subject');
+    expect(doc.getKeywords()).toBe('alpha beta');
+    expect(doc.getCreator()).toBe('Fixture creator');
+    expect(doc.getProducer()).toBe('Fixture producer');
+    expect(doc.getCreationDate()).toEqual(date);
+    expect(doc.getModificationDate()).toEqual(date);
   });
   it('reports size change', () => {
     expect(sizeChange(1000, 750)).toEqual({ savedBytes: 250, percent: 25 });
@@ -168,6 +184,17 @@ describe('ZIP export (split and PDF to images)', () => {
     const files = unzipSync(zip);
     expect(Object.keys(files).sort()).toEqual(['a-1.pdf', 'a.pdf', 'page-1.png']);
     expect(Array.from(files['a-1.pdf'] ?? [])).toEqual([3]);
+  });
+  it('does not overwrite filenames that collide with generated suffixes', async () => {
+    for (const names of [
+      ['a.pdf', 'a.pdf', 'a-1.pdf', 'a.pdf'],
+      ['a.pdf', 'a-1.pdf', 'a.pdf', 'a.pdf'],
+    ]) {
+      const files = unzipSync(await createZipBytes(names.map((name, i) => ({
+        name, bytes: new Uint8Array([i]),
+      }))));
+      expect(Object.values(files).map((bytes) => bytes[0]).sort()).toEqual([0, 1, 2, 3]);
+    }
   });
   it('rejects an empty list', async () => {
     await expect(createZipBytes([])).rejects.toThrow();

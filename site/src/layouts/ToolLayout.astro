@@ -28,12 +28,12 @@ const breadcrumbs = [
 ---
 
 <BaseLayout title={`${tool.name} online free, no upload`} description={tool.description} jsonLd={jsonLd} breadcrumbs={breadcrumbs} isAppPage>
-  <div class="space-y-2">
-    <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{tool.name}</h1>
-    <p class="text-lg text-muted-foreground">{tool.tagline}</p>
+  <div class="min-w-0 space-y-2 break-words">
+    <h1 class="text-3xl font-bold tracking-tight text-balance sm:text-4xl">{tool.name}</h1>
+    <p class="max-w-2xl text-lg leading-relaxed text-pretty text-muted-foreground">{tool.tagline}</p>
   </div>
 
-  <section aria-label={`${tool.name} tool`} class="mt-6 rounded-xl border bg-card p-4 shadow-xs sm:p-6">
+  <section aria-label={`${tool.name} tool`} class="mt-6 min-w-0 rounded-xl border bg-card p-4 shadow-xs sm:p-6">
     <slot />
   </section>
 
@@ -42,10 +42,10 @@ const breadcrumbs = [
     <ol class="grid gap-4 sm:grid-cols-3">
       {
         tool.steps.map((step, index) => (
-          <li class="rounded-lg border p-4">
+          <li class="min-w-0 rounded-lg border p-4 break-words">
             <p class="text-sm font-medium text-muted-foreground">Step {index + 1}</p>
-            <h3 class="mt-1 font-semibold">{step.title}</h3>
-            <p class="mt-2 text-sm text-muted-foreground">{step.text}</p>
+            <h3 class="mt-1 font-semibold text-pretty">{step.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
           </li>
         ))
       }
@@ -57,16 +57,16 @@ const breadcrumbs = [
     <div class="divide-y rounded-lg border">
       {
         tool.faqs.map((faq) => (
-          <details class="group p-4">
-            <summary class="cursor-pointer list-none font-medium [&::-webkit-details-marker]:hidden">
-              <span class="flex items-center justify-between gap-4">
+          <details class="group p-4 break-words">
+            <summary class="cursor-pointer list-none rounded-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+              <span class="flex min-w-0 items-center justify-between gap-4">
                 {faq.question}
-                <span aria-hidden="true" class="text-muted-foreground transition-transform group-open:rotate-45">
+                <span aria-hidden="true" class="shrink-0 text-muted-foreground transition-transform group-open:rotate-45 motion-reduce:transition-none">
                   +
                 </span>
               </span>
             </summary>
-            <p class="mt-3 text-sm text-muted-foreground">{faq.answer}</p>
+            <p class="mt-3 max-w-prose text-sm leading-relaxed text-muted-foreground">{faq.answer}</p>
           </details>
         ))
       }

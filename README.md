@@ -23,12 +23,29 @@ Why no fork of an existing toolkit: [okf/decisions.md](okf/decisions.md).
 
 ## Develop
 
+Run from `site/` with Node and pnpm versions specified in `site/package.json`.
+
 ```bash
-npm ci
-npm run build && npm test && npm run lint && npm run check:budget
-npm run test:e2e
+cd site
+pnpm install --frozen-lockfile
+pnpm run dev
 ```
+
+Checks (after dependencies are installed):
+
+```bash
+pnpm run build
+pnpm run test
+pnpm run lint
+pnpm run check:budget
+pnpm run test:e2e
+```
+
+Compression removes document info by default. Uncheck **Remove document info**
+to preserve title, author, subject, keywords, creator, producer, and document dates
+in either lossless or strong mode. This option concerns document info fields, not
+all possible confidential content within a PDF.
 
 ## License
 
-AGPL-3.0-or-later
+MIT

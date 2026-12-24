@@ -72,18 +72,23 @@ test('compress: lossless and strong modes produce valid PDFs', async ({ page }) 
   await page
     .getByTestId('compress-input')
     .setInputFiles({ name: 'scan.pdf', mimeType: 'application/pdf', buffer: await makePdf(2, 'S') });
+  await page.getByLabel('Remove document info').uncheck();
   await page.getByRole('button', { name: 'Compress PDF' }).click();
   await expect(page.getByRole('heading', { name: 'Result' })).toBeVisible();
   let downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: /Download scan-compressed\.pdf/ }).click();
-  expect(await pageCount(await downloadBytes(await downloading))).toBe(2);
+  const lossless = await PDFDocument.load(await downloadBytes(await downloading), { updateMetadata: false });
+  expect(lossless.getPageCount()).toBe(2);
+  expect(lossless.getTitle()).toBe('S title');
 
   await page.getByLabel('Compression mode').selectOption('strong');
   await page.getByRole('button', { name: 'Compress PDF' }).click();
   await expect(page.getByRole('heading', { name: 'Result' })).toBeVisible({ timeout: 30_000 });
   downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: /Download scan-compressed\.pdf/ }).click();
-  expect(await pageCount(await downloadBytes(await downloading))).toBe(2);
+  const strong = await PDFDocument.load(await downloadBytes(await downloading), { updateMetadata: false });
+  expect(strong.getPageCount()).toBe(2);
+  expect(strong.getTitle()).toBe('S title');
   await expectAccessible(page);
 });
 

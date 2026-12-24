@@ -55,7 +55,7 @@ jobs:
         run: pnpm check:budget
       - name: No GA4, trackers, ads or consent banner in built output
         run: pnpm check:trackers
-      - name: Kit shell (header, sidebar, frame, cards, AGPL footer) on every page
+      - name: Kit shell (header, sidebar, frame, cards, MIT footer) on every page
         run: pnpm check:shell
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e

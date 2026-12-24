@@ -1,6 +1,6 @@
 // Checks one built HTML page against the shared Oriz shell (owner decision 2026-12-20): kit header with no
-// pill buttons, kit sidebar, kit page frame, kit footer with the AGPL-3.0-or-later line and the Cookies link,
-// kit link cards where the page has a link grid, nothing sticky, and no "MIT" license wording.
+// pill buttons, kit sidebar, kit page frame, kit footer with the MIT line and the Cookies link,
+// kit link cards where the page has a link grid, nothing sticky, and no obsolete "AGPL" license wording.
 
 export interface ShellCheckOptions {
   /** The page has a link grid, so it must use kit link cards. */
@@ -38,12 +38,12 @@ export function findShellProblems(html: string, options: ShellCheckOptions = {})
   const footer = between(html, /<footer\b/, '</footer>');
   if (!footer) problems.push('no footer');
   else {
-    if (!footer.includes('AGPL-3.0-or-later')) problems.push('footer does not say AGPL-3.0-or-later');
+    if (!footer.includes('MIT')) problems.push('footer does not say MIT');
     if (!/>\s*Cookies\s*</.test(footer)) problems.push('footer has no "Cookies" legal link');
     if (/Cookie policy/i.test(footer)) problems.push('footer still says "Cookie policy"');
   }
   if (/class="[^"]*\bsticky\b/.test(html)) problems.push('a sticky class is present');
-  if (/\bMIT\b/.test(visibleText(html))) problems.push('page text still says MIT');
+  if (/\bAGPL\b/.test(visibleText(html))) problems.push('page text still says AGPL');
   if (requireCards && !html.includes('group/card')) problems.push('link grid does not use kit LinkCard');
   return problems;
 }
