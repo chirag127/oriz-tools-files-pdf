@@ -7,8 +7,7 @@ license: "MIT"
 
 # oriz-pdf knowledge
 
-- [decisions.md](decisions.md): why the tools are built on @cantoo/pdf-lib, pdf.js and fflate
-  instead of forking an app (2026-12-10), with the license and activity comparison.
+* [decisions.md](decisions.md) - Why oriz-pdf is built on permissive PDF libraries instead of forking an existing browser PDF toolkit.
 - Stack: Astro 7.4.14 static with `base: '/tools/files/pdf'`, React 19 islands, shadcn/ui default look
   (light and dark), @vite-pwa/astro 2.0.5, one Cloudflare Worker with static assets only.
 - Serving: `scripts/postbuild.ts` copies `dist/` to `dist-worker/tools/files/pdf/`, so the workers.dev preview
