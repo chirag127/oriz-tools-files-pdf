@@ -1,5 +1,5 @@
 // Kit LinkCard items for the PDF tools (icon, one-line description, badge, arrow). Rendered as static HTML.
-import type { LinkCardItem } from '@chirag127/oriz-shell/react';
+import type { LinkCardItem } from '@chirag127/oriz-astro';
 import {
   ArrowUpDownIcon,
   FileImageIcon,

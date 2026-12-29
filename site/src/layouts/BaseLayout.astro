@@ -1,5 +1,6 @@
 ---
-import PageFrame from '@chirag127/oriz-shell/PageFrame.astro';
+import PageFrame from '@chirag127/oriz-astro/PageFrame.astro';
+import { orizFooter } from '@chirag127/oriz-brand';
 import { pwaInfo } from 'virtual:pwa-info';
 import '../styles/globals.css';
 import { getToolGroups, type NavItem, PDF_TOOLS, SITE } from '../lib/tools';
@@ -60,9 +61,10 @@ const more: NavItem[] = [
   isAppPage={isAppPage}
   noindex={noindex}
   ogImage={SITE.defaultOgImage}
-  header={{ name: 'Oriz PDF', homeHref: home, section: 'PDF', nav, tools, allLabel: 'All PDF tools' }}
+  header={{ name: 'Oriz PDF', homeHref: home, nav, tools, allLabel: 'All PDF tools' }}
   sidebar={sidebar}
   footer={{
+    ...orizFooter,
     name: 'Oriz PDF',
     blurb: 'Free PDF tools that run in your browser. Your files stay on your device.',
     sectionTitle: 'PDF',
